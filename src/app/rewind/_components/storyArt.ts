@@ -402,6 +402,8 @@ function getStoryTitle(
       return (social.serverYear?.movie ?? social.serverYear?.show)?.data
     case 'first_play':
       return firstPlay?.item?.data
+    case 'first_of_month':
+      return userRewind.monthlyHighlights[0]?.item
     default:
       return null
   }

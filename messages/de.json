@@ -333,6 +333,9 @@
         "server_year": "Das Jahr des Servers",
         "libraries": "Bibliotheksgröße und -inhalt",
         "first_play": "Erste Wiedergabe",
+        "first_of_month": "Aktivste Monate",
+        "platform": "Hauptplattform",
+        "languages": "Audio- und Untertitelsprache",
         "personality": "Zuschauertyp",
         "summary": "Zusammenfassung"
       },
@@ -774,6 +777,16 @@
       "since": "Du schaust seit <date>{dateValue}</date> auf {serverName}",
       "timeSince": "Das sind schon <timeSince>{timeSinceValue}</timeSince>!",
       "title": "Alles begann mit <title>{titleValue}</title>"
+    },
+    "FirstOfMonth": {
+      "intro": "<countText>Deine {count} aktivsten Monate</countText>"
+    },
+    "Platform": {
+      "top": "Deine Hauptplattform war <platform>{platformValue}</platform>, für <share>{shareValue, number, percent}</share> deiner Wiedergaben"
+    },
+    "Languages": {
+      "audio": "Die meistgehörte Audiosprache war <language>{languageValue}</language>, für <share>{shareValue, number, percent}</share>",
+      "subtitles": "Wenn Untertitel an waren, dann meist auf <language>{languageValue}</language>, für <share>{shareValue, number, percent}</share>"
     },
     "Personality": {
       "intro": "Wir haben nachgerechnet. Dein <personality>Zuschauertyp</personality> ist…",

@@ -906,6 +906,29 @@ function toPlay(record: TracearrHistoryRecord, baseUrl: string): Play | null {
     episodeNumber:
       record.media_type === 'episode' ? record.episode_number : null,
     transcodeDecision: getTranscodeDecision(record),
+    ...(record.product && { product: record.product }),
+    ...((record.player || record.device) && {
+      player: record.player || record.device,
+    }),
+    ...(record.device && { platform: record.device }),
+    ...((record.stream_audio_details?.language ||
+      record.source_audio_details?.language ||
+      record.audio_language ||
+      record.stream_audio_language) && {
+      audioLanguage:
+        record.stream_audio_details?.language ||
+        record.source_audio_details?.language ||
+        record.audio_language ||
+        record.stream_audio_language,
+    }),
+    ...((record.subtitle_info?.language ||
+      record.subtitle_language ||
+      record.stream_subtitle_language) && {
+      subtitleLanguage:
+        record.subtitle_info?.language ||
+        record.subtitle_language ||
+        record.stream_subtitle_language,
+    }),
   }
 }
 

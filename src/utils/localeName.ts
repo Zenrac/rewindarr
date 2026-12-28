@@ -9,3 +9,22 @@ export function getLocaleName(code: string): string {
 
   return name ? name.charAt(0).toLocaleUpperCase(code) + name.slice(1) : code
 }
+
+export function getLanguageName(code: string, locale: string): string {
+  if (!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(code) || /^und$/i.test(code)) {
+    return code
+  }
+
+  try {
+    return (
+      new Intl.DisplayNames(locale, {
+        type: 'language',
+        languageDisplay: 'standard',
+      }).of(code) ?? code
+    )
+  } catch (error) {
+    if (error instanceof RangeError) return code
+
+    throw error
+  }
+}

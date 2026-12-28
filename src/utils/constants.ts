@@ -264,7 +264,6 @@ export const SEERR_MEDIA_TYPES: Partial<
 // play. The welcome and the goodbye always show.
 export const REWIND_STORIES = [
   'total',
-  'months',
   'year_over_year',
   'shows',
   'shows_top',
@@ -277,6 +276,8 @@ export const REWIND_STORIES = [
   'movies_genres',
   'audio',
   'audio_top',
+  'months',
+  'first_of_month',
   'comfort_watch',
   'time_travel',
   'discoveries',
@@ -292,6 +293,8 @@ export const REWIND_STORIES = [
   'server_year',
   'libraries',
   'first_play',
+  'platform',
+  'languages',
   'personality',
   'summary',
 ] as const

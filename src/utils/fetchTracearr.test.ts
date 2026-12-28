@@ -2663,6 +2663,8 @@ describe('server switch isolation and play validation', () => {
             ...badRecord('good', '2026-06-01T12:00:00Z'),
             duration_ms: -5,
             percent_complete: Number.NaN,
+            stream_audio_details: { language: 'French' },
+            subtitle_info: { language: 'English' },
           },
         ],
         meta: { nextCursor: null, pageSize: 100 },
@@ -2678,6 +2680,8 @@ describe('server switch isolation and play validation', () => {
       startedAt: Date.parse('2026-06-01T12:00:00Z'),
       durationMs: 0,
       percentComplete: null,
+      audioLanguage: 'French',
+      subtitleLanguage: 'English',
     })
   })
 })
