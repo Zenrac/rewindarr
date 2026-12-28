@@ -333,6 +333,9 @@
         "server_year": "Serveri aasta",
         "libraries": "Kogumike suurus ja sisu",
         "first_play": "Esimene vaatamine",
+        "first_of_month": "Kuu pärl",
+        "platform": "Peamine platvorm",
+        "languages": "Heli- ja subtiitrikeeled",
         "personality": "Vaatajatüüp",
         "summary": "Kokkuvõte"
       },
@@ -774,6 +777,19 @@
       "since": "Sa oled {serverName}'is vaadanud alates <date>{dateValue}</date>",
       "timeSince": "See on juba <timeSince>{timeSinceValue}</timeSince>!",
       "title": "Kõik algas sellest: <title>{titleValue}</title>"
+    },
+    "FirstOfMonth": {
+      "intro": "Pärl igast sinu <countText>{count, plural, one {aktiivsest kuust} other {aktiivsest kuust}}</countText>",
+      "averageUser": "Keskmine kasutaja"
+    },
+    "Platform": {
+      "top": "Sinu peamine platvorm oli <platform>{platformValue}</platform>, <share>{shareValue, number, percent}</share> sinu vaatamisest",
+      "transcodingTitle": "Transkodeerimine:",
+      "yourLegend": "Sina"
+    },
+    "Languages": {
+      "audio": "Kõige rohkem kuuldud helikeel oli <language>{languageValue}</language>, <share>{shareValue, number, percent}</share>",
+      "subtitles": "Kui subtiitrid olid sees, olid need enamasti <language>{languageValue}</language> keeles, <share>{shareValue, number, percent}</share>"
     },
     "Personality": {
       "intro": "Numbrid on kokku löödud. Sinu <personality>vaatajatüüp</personality> on…",

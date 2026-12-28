@@ -333,6 +333,9 @@
         "server_year": "The server's year",
         "libraries": "Library size and count",
         "first_play": "First play",
+        "first_of_month": "Monthly gem",
+        "platform": "Main platform",
+        "languages": "Audio and subtitle languages",
         "personality": "Viewing personality",
         "summary": "Summary"
       },
@@ -774,6 +777,19 @@
       "since": "You've been watching on {serverName} since <date>{dateValue}</date>",
       "timeSince": "That's <timeSince>{timeSinceValue}</timeSince> and counting!",
       "title": "It all started with <title>{titleValue}</title>"
+    },
+    "FirstOfMonth": {
+      "intro": "A gem from each of your <countText>{count, plural, one {active month} other {active months}}</countText>",
+      "averageUser": "Average user"
+    },
+    "Platform": {
+      "top": "Your main platform was <platform>{platformValue}</platform>, for <share>{shareValue, number, percent}</share> of your viewing",
+      "transcodingTitle": "Transcoding:",
+      "yourLegend": "You"
+    },
+    "Languages": {
+      "audio": "The audio language you heard most was <language>{languageValue}</language>, for <share>{shareValue, number, percent}</share>",
+      "subtitles": "When subtitles were on, they were mostly <language>{languageValue}</language>, for <share>{shareValue, number, percent}</share>"
     },
     "Personality": {
       "intro": "We've crunched the numbers. Your <personality>viewing personality</personality> is…",

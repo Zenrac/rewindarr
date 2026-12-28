@@ -333,6 +333,9 @@
         "server_year": "عام الخادم",
         "libraries": "حجم المكتبات وعددها",
         "first_play": "أول تشغيل",
+        "first_of_month": "لقطة الشهر",
+        "platform": "المنصة الرئيسية",
+        "languages": "لغات الصوت والترجمة",
         "personality": "شخصية المشاهدة",
         "summary": "الملخص"
       },
@@ -774,6 +777,19 @@
       "since": "تشاهد على {serverName} منذ <date>{dateValue}</date>",
       "timeSince": "أي منذ <timeSince>{timeSinceValue}</timeSince> وما زال العد مستمرًا!",
       "title": "بدأ كل شيء مع <title>{titleValue}</title>"
+    },
+    "FirstOfMonth": {
+      "intro": "لقطة من كل شهر من <countText>{count, plural, one {شهورك النشطة} other {شهورك النشطة}}</countText>",
+      "averageUser": "متوسط المستخدمين"
+    },
+    "Platform": {
+      "top": "كانت منصتك الرئيسية <platform>{platformValue}</platform>، بنسبة <share>{shareValue, number, percent}</share> من المشاهدة",
+      "transcodingTitle": "تحويل الترميز:",
+      "yourLegend": "أنت"
+    },
+    "Languages": {
+      "audio": "كانت لغة الصوت الأكثر سماعًا <language>{languageValue}</language>، بنسبة <share>{shareValue, number, percent}</share>",
+      "subtitles": "عند تشغيل الترجمة، كانت غالبًا بلغة <language>{languageValue}</language>، بنسبة <share>{shareValue, number, percent}</share>"
     },
     "Personality": {
       "intro": "حللنا الأرقام. <personality>شخصيتك في المشاهدة</personality> هي…",

@@ -19,10 +19,12 @@ import StoryBiggestDay from './Stories/BiggestDay'
 import StoryBinge from './Stories/Binge'
 import StoryComfortWatch from './Stories/ComfortWatch'
 import StoryDiscoveries from './Stories/Discoveries'
+import StoryFirstOfMonth from './Stories/FirstOfMonth'
 import StoryFirstPlay from './Stories/FirstPlay'
 import StoryGoodbye from './Stories/Goodbye'
 import StoryHabitsDay from './Stories/HabitsDay'
 import StoryHabitsHour from './Stories/HabitsHour'
+import StoryLanguages from './Stories/Languages'
 import StoryLibraries from './Stories/Libraries'
 import StoryMonths from './Stories/Months'
 import StoryMovies from './Stories/Movies'
@@ -32,6 +34,7 @@ import StoryMoviesGenres from './Stories/MoviesGenres'
 import StoryMoviesTop from './Stories/MoviesTop'
 import StoryOnlyYou from './Stories/OnlyYou'
 import StoryPersonality from './Stories/Personality'
+import StoryPlatform from './Stories/Platform'
 import StoryRequests from './Stories/Requests'
 import StoryRequestsReach from './Stories/RequestsReach'
 import StoryServerYear from './Stories/ServerYear'
@@ -81,6 +84,7 @@ export type RewindThemes = {
   topTrack: string[]
   // The top artists' most played tracks, in their order
   artistTracks: string[][]
+  monthlyGemThemes: string[][]
 }
 
 // What the stories after the total show, which takes the longest to read
@@ -223,6 +227,8 @@ function getStories(
         return getCountdownMusic(
           userRewind.audio.top.map((_, i) => withTrack(music.artistTracks[i])),
         )
+      case 'first_of_month':
+        return [{ step: 1, music: withTrack(music.monthlyGemThemes[0]) }]
       default:
         return (STORY_TITLES[id as RewindStoryId] ?? []).map((slot) => ({
           step: TITLE_STEPS[slot],
@@ -249,6 +255,9 @@ function getStories(
 
   return [
     ...(userRewind.moments.monthly ? [createStory('months', StoryMonths)] : []),
+    ...(userRewind.monthlyHighlights.length >= 2
+      ? [createStory('first_of_month', StoryFirstOfMonth)]
+      : []),
     ...(userRewind.yearOverYear
       ? [createStory('year_over_year', StoryYearOverYear)]
       : []),
@@ -332,6 +341,13 @@ function getStories(
       : []),
     ...(userRewind.firstPlay
       ? [createStory('first_play', StoryFirstPlay)]
+      : []),
+    ...(userRewind.playback.platforms.length
+      ? [createStory('platform', StoryPlatform)]
+      : []),
+    ...(userRewind.playback.audioLanguages.length ||
+    userRewind.playback.subtitleLanguages.length
+      ? [createStory('languages', StoryLanguages)]
       : []),
     ...(userRewind.personality
       ? [createStory('personality', StoryPersonality)]

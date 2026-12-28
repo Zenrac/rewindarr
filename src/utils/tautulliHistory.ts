@@ -110,6 +110,15 @@ export function toTautulliPlay(row: TautulliHistoryRow): Play | null {
       mediaType === 'episode' ? toIndex(row.parent_media_index) : null,
     episodeNumber: mediaType === 'episode' ? toIndex(row.media_index) : null,
     transcodeDecision: row.transcode_decision || null,
+    ...(row.product && { product: row.product }),
+    ...(row.player && { player: row.player }),
+    ...(row.platform && { platform: row.platform }),
+    ...((row.audio_language || row.stream_audio_language) && {
+      audioLanguage: row.audio_language || row.stream_audio_language,
+    }),
+    ...((row.subtitle_language || row.stream_subtitle_language) && {
+      subtitleLanguage: row.subtitle_language || row.stream_subtitle_language,
+    }),
     // get_history works out the percent from it, but doesn't give it
     lengthMs: null,
   }

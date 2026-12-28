@@ -292,6 +292,9 @@ export const REWIND_STORIES = [
   'server_year',
   'libraries',
   'first_play',
+  'first_of_month',
+  'platform',
+  'languages',
   'personality',
   'summary',
 ] as const

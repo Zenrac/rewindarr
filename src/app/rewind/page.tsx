@@ -62,6 +62,10 @@ import {
   getPersonalitySignals,
   getPlaySignals,
 } from '@/utils/rewindPersonality'
+import {
+  getMonthlyPlaybackHighlights,
+  getPlaybackPreferences,
+} from '@/utils/rewindPlayback'
 import { canOpenRewindShare, isRewindShareKey } from '@/utils/rewindShare'
 import { getTopPercent } from '@/utils/rewindTotal'
 import { getRewindUserName } from '@/utils/rewindUser'
@@ -339,6 +343,11 @@ async function getRewind(
     userId: user.id,
     libraries,
   })
+  const playbackAveragePlaysRequest = settings.rewind.hiddenStories.includes(
+    'platform',
+  )
+    ? Promise.resolve(null)
+    : getStatsSource(settings).getHistoryPlays({ since, until, libraries })
   const [
     locale,
     totals,
@@ -403,7 +412,7 @@ async function getRewind(
   // The viewer's plays in the period, and all of them up to its end once the
   // whole history has been read, for what was new to them and what they never
   // finished
-  const [plays, allPlays] = await Promise.all([
+  const [plays, allPlays, playbackAveragePlays] = await Promise.all([
     userPlaysRequest,
     hasFirstPlayTotals
       ? getStatsSource(settings).getHistoryPlays({
@@ -413,7 +422,19 @@ async function getRewind(
           libraries,
         })
       : null,
+    playbackAveragePlaysRequest,
   ])
+  const filteredPlaybackAveragePlays = playbackAveragePlays?.filter(
+    (play) =>
+      !!play.userId &&
+      (!settings.general.excludedUsers.includes(play.userId) ||
+        play.userId === user.id),
+  )
+  const comparisonPlays =
+    filteredPlaybackAveragePlays?.some((play) => play.userId === user.id) ||
+    !filteredPlaybackAveragePlays
+      ? filteredPlaybackAveragePlays
+      : [...filteredPlaybackAveragePlays, ...plays]
   const titleMoments = await getTitleMoments(
     plays,
     allPlays,
@@ -424,7 +445,27 @@ async function getRewind(
     shows: topMediaItems.shows[0],
     movies: topMediaItems.movies[0],
   })
+  const monthlyHighlights = await Promise.all(
+    getMonthlyPlaybackHighlights(plays, timeZone).map(
+      async ({ topPlay, ...entry }) => {
+        const item = await getStatsSource(settings)
+          .getPlayItem(topPlay)
+          .catch((error) => {
+            console.error(
+              '[REWIND] - Unable to look up a monthly highlight!',
+              error,
+            )
+
+            return null
+          })
+
+        return { ...entry, item }
+      },
+    ),
+  )
   const userRewind: UserRewind = {
+    monthlyHighlights,
+    playback: getPlaybackPreferences(plays, comparisonPlays ?? []),
     duration: totals.duration,
     usersTop: usersTop?.items ?? null,
     shows: { top: topMediaItems.shows, ...totals.shows },
@@ -573,6 +614,16 @@ async function getRewind(
         ).flatMap(getTrackMusic)
     }
   }
+  const monthlyGemThemes = monthlyHighlights.map((entry) => {
+    const monthPlays = plays.filter(
+      (play) => toDateKey(play.startedAt, timeZone).slice(0, 7) === entry.month,
+    )
+
+    return getCardMusic(
+      entry.item && { type: entry.mediaType, item: entry.item },
+      monthPlays,
+    )
+  })
   const toCard = (social: SocialItem | null | undefined) =>
     social && { type: social.type, item: social.data }
   const { titleMoments: titles, social: socialMoments } = userRewind
@@ -585,6 +636,7 @@ async function getRewind(
     directorThemes: getPersonThemes(people.directors, getMovieThemes),
     topTrack: isThemeMusicActive ? getTrackMusic(topTrack) : [],
     artistTracks: artistTracks.map(getTrackMusic),
+    monthlyGemThemes,
     titleThemes: {
       comfortWatch: getCardMusic(titles.comfortWatch),
       timeTravel: getCardMusic(titles.timeTravel?.oldest),

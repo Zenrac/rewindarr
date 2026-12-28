@@ -46,6 +46,43 @@ export type TopTrack = {
   isOnly: boolean
 }
 
+export type PlaybackShare = {
+  name: string
+  share: number
+  duration: number
+  count: number
+}
+
+export type PlaybackComparison = {
+  name: string
+  share: number
+  averageShare: number | null
+}
+
+export type PlaybackPlatform = PlaybackShare & {
+  averageShare: number | null
+  transcoding: PlaybackComparison[]
+}
+
+export type MonthlyPlaybackHighlight = {
+  month: string
+  totalDuration: number
+  itemCount: number
+  highlightDuration: number
+  highlightItemCount: number
+  highlightShare: number
+  title: string
+  context: string | null
+  mediaType: 'movie' | 'show' | 'artist'
+  item: ItemRow | null
+}
+
+export type PlaybackPreferences = {
+  platforms: PlaybackPlatform[]
+  audioLanguages: PlaybackShare[]
+  subtitleLanguages: PlaybackShare[]
+}
+
 type LibraryTotals = {
   count: number
   duration: string
@@ -63,6 +100,8 @@ type LibraryRewind = LibraryTotals & {
 }
 
 export type UserRewind = {
+  monthlyHighlights: MonthlyPlaybackHighlight[]
+  playback: PlaybackPreferences
   usersTop: ItemRow[] | null
   libraries: Library[]
   libraries_total_size: number

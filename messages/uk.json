@@ -333,6 +333,9 @@
         "server_year": "Рік сервера",
         "libraries": "Розмір і вміст бібліотек",
         "first_play": "Перше відтворення",
+        "first_of_month": "Перлина місяця",
+        "platform": "Основна платформа",
+        "languages": "Мови аудіо та субтитрів",
         "personality": "Ваш глядацький тип",
         "summary": "Підсумок"
       },
@@ -774,6 +777,19 @@
       "since": "Ви дивитеся на {serverName} з <date>{dateValue}</date>",
       "timeSince": "Уже <timeSince>{timeSinceValue}</timeSince>, і це ще не кінець!",
       "title": "Усе почалося з <title>«{titleValue}»</title>"
+    },
+    "FirstOfMonth": {
+      "intro": "Перлина з кожного з ваших <countText>{count, plural, one {активного місяця} few {активних місяців} many {активних місяців} other {активного місяця}}</countText>",
+      "averageUser": "Середній користувач"
+    },
+    "Platform": {
+      "top": "Вашою основною платформою був <platform>{platformValue}</platform>, з <share>{shareValue, number, percent}</share> переглядів",
+      "transcodingTitle": "Транскодування:",
+      "yourLegend": "Ви"
+    },
+    "Languages": {
+      "audio": "Найчастіше ви слухали аудіо мовою <language>{languageValue}</language>, у <share>{shareValue, number, percent}</share> випадків",
+      "subtitles": "Коли субтитри були ввімкнені, це була переважно мова <language>{languageValue}</language>, у <share>{shareValue, number, percent}</share> випадків"
     },
     "Personality": {
       "intro": "Ми підбили підсумки. Ваш <personality>глядацький тип</personality> — це…",

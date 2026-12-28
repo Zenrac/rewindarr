@@ -333,6 +333,9 @@
         "server_year": "Rok na serwerze",
         "libraries": "Rozmiar i zawartość bibliotek",
         "first_play": "Pierwsze odtworzenie",
+        "first_of_month": "Perełka miesiąca",
+        "platform": "Główna platforma",
+        "languages": "Języki audio i napisów",
         "personality": "Twój typ widza",
         "summary": "Podsumowanie"
       },
@@ -774,6 +777,19 @@
       "since": "Twoje pierwsze odtworzenie na serwerze {serverName}: <date>{dateValue}</date>",
       "timeSince": "To już <timeSince>{timeSinceValue}</timeSince>, a licznik wciąż bije!",
       "title": "Wszystko zaczęło się od tytułu <title>{titleValue}</title>"
+    },
+    "FirstOfMonth": {
+      "intro": "Perełka z każdego z <countText>{count, plural, one {aktywnych miesięcy} few {aktywnych miesięcy} many {aktywnych miesięcy} other {aktywnych miesięcy}}</countText>",
+      "averageUser": "Przeciętny użytkownik"
+    },
+    "Platform": {
+      "top": "Główną platformą był <platform>{platformValue}</platform>, z <share>{shareValue, number, percent}</share> oglądania",
+      "transcodingTitle": "Transkodowanie:",
+      "yourLegend": "Ty"
+    },
+    "Languages": {
+      "audio": "Najczęściej słyszanym językiem audio był <language>{languageValue}</language>, z <share>{shareValue, number, percent}</share>",
+      "subtitles": "Gdy były włączone napisy, najczęściej w języku <language>{languageValue}</language>, z <share>{shareValue, number, percent}</share>"
     },
     "Personality": {
       "intro": "Podliczyliśmy wyniki. Twój <personality>typ widza</personality> to…",
