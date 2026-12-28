@@ -33,6 +33,12 @@ export type Play = {
   episodeNumber: number | null
   // In Plex's words: "direct play", "copy" or "transcode". Null when unknown.
   transcodeDecision: string | null
+  // Raw session values, null when the history source does not expose them.
+  product?: string | null
+  player?: string | null
+  platform?: string | null
+  audioLanguage?: string | null
+  subtitleLanguage?: string | null
 }
 
 // How far Rewindarr has read the play history

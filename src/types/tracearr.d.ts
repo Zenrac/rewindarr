@@ -106,6 +106,29 @@ export type TracearrHistoryRecord = TracearrMediaFields & {
   is_transcode: boolean | null
   video_decision: TracearrDecision | null
   audio_decision: TracearrDecision | null
+  // Optional in Tracearr versions that include session metadata.
+  device?: string | null
+  player?: string | null
+  product?: string | null
+  source_audio_details?: {
+    language?: string
+    atmos?: boolean
+  } | null
+  stream_audio_details?: {
+    language?: string
+    channels?: number
+    atmos?: boolean
+  } | null
+  subtitle_info?: {
+    language?: string
+    decision?: string
+    codec?: string
+  } | null
+  // Compatibility with older or alternate Tracearr payloads.
+  audio_language?: string | null
+  stream_audio_language?: string | null
+  subtitle_language?: string | null
+  stream_subtitle_language?: string | null
   user: {
     id: string
     server_user_id: string

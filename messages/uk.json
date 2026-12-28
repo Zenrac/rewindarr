@@ -333,6 +333,9 @@
         "server_year": "Рік сервера",
         "libraries": "Розмір і вміст бібліотек",
         "first_play": "Перше відтворення",
+        "first_of_month": "Найактивніші місяці",
+        "platform": "Основна платформа",
+        "languages": "Мови аудіо та субтитрів",
         "personality": "Ваш глядацький тип",
         "summary": "Підсумок"
       },
@@ -774,6 +777,16 @@
       "since": "Ви дивитеся на {serverName} з <date>{dateValue}</date>",
       "timeSince": "Уже <timeSince>{timeSinceValue}</timeSince>, і це ще не кінець!",
       "title": "Усе почалося з <title>«{titleValue}»</title>"
+    },
+    "FirstOfMonth": {
+      "intro": "<countText>{count, plural, few {Ваші # найактивніші місяці} other {Ваші # найактивніших місяців}}</countText>"
+    },
+    "Platform": {
+      "top": "Вашою основною платформою був <platform>{platformValue}</platform>, з <share>{shareValue, number, percent}</share> переглядів"
+    },
+    "Languages": {
+      "audio": "Мова аудіо, яку ви чули найчастіше: <language>{languageValue}</language> (<share>{shareValue, number, percent}</share>)",
+      "subtitles": "Мова субтитрів, яку ви вмикали найчастіше: <language>{languageValue}</language> (<share>{shareValue, number, percent}</share>)"
     },
     "Personality": {
       "intro": "Ми підбили підсумки. Ваш <personality>глядацький тип</personality> — це…",

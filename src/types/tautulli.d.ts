@@ -21,6 +21,14 @@ export type TautulliHistoryRow = {
   parent_media_index: number | string | null
   media_index: number | string | null
   transcode_decision: string | null
+  // Some Tautulli versions expose these on history rows.
+  product?: string | null
+  player?: string | null
+  platform?: string | null
+  audio_language?: string | null
+  stream_audio_language?: string | null
+  subtitle_language?: string | null
+  stream_subtitle_language?: string | null
 }
 
 // get_metadata's, which is empty for an item Plex no longer has

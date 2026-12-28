@@ -62,6 +62,10 @@ import {
   getPersonalitySignals,
   getPlaySignals,
 } from '@/utils/rewindPersonality'
+import {
+  getMonthlyPlaybackHighlights,
+  getPlaybackPreferences,
+} from '@/utils/rewindPlayback'
 import { canOpenRewindShare, isRewindShareKey } from '@/utils/rewindShare'
 import { getTopPercent } from '@/utils/rewindTotal'
 import { getRewindUserName } from '@/utils/rewindUser'
@@ -424,7 +428,40 @@ async function getRewind(
     shows: topMediaItems.shows[0],
     movies: topMediaItems.movies[0],
   })
+  const monthlyHighlights = await Promise.all(
+    (settings.rewind.hiddenStories.includes('first_of_month')
+      ? []
+      : getMonthlyPlaybackHighlights(plays, timeZone)
+          .sort((a, b) => b.totalDuration - a.totalDuration)
+          .slice(0, 5)
+    ).map(async ({ topPlay, otherPlays, ...entry }) => {
+      const getItem = (play: typeof topPlay) =>
+        getStatsSource(settings)
+          .getPlayItem(play)
+          .catch((error) => {
+            console.error(
+              '[REWIND] - Unable to look up a monthly highlight!',
+              error,
+            )
+
+            return null
+          })
+      const [item, others] = await Promise.all([
+        getItem(topPlay),
+        Promise.all(
+          otherPlays.map(async ({ play, ...other }) => ({
+            ...other,
+            item: await getItem(play),
+          })),
+        ),
+      ])
+
+      return { ...entry, item, others }
+    }),
+  )
   const userRewind: UserRewind = {
+    monthlyHighlights,
+    playback: getPlaybackPreferences(plays),
     duration: totals.duration,
     usersTop: usersTop?.items ?? null,
     shows: { top: topMediaItems.shows, ...totals.shows },
@@ -573,6 +610,15 @@ async function getRewind(
         ).flatMap(getTrackMusic)
     }
   }
+  const monthlyGemThemes = monthlyHighlights.map((entry) =>
+    getCardMusic(
+      entry.item && { type: entry.mediaType, item: entry.item },
+      plays.filter(
+        (play) =>
+          toDateKey(play.startedAt, timeZone).slice(0, 7) === entry.month,
+      ),
+    ),
+  )
   const toCard = (social: SocialItem | null | undefined) =>
     social && { type: social.type, item: social.data }
   const { titleMoments: titles, social: socialMoments } = userRewind
@@ -585,6 +631,7 @@ async function getRewind(
     directorThemes: getPersonThemes(people.directors, getMovieThemes),
     topTrack: isThemeMusicActive ? getTrackMusic(topTrack) : [],
     artistTracks: artistTracks.map(getTrackMusic),
+    monthlyGemThemes,
     titleThemes: {
       comfortWatch: getCardMusic(titles.comfortWatch),
       timeTravel: getCardMusic(titles.timeTravel?.oldest),
