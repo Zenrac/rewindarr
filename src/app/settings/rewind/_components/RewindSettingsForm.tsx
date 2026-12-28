@@ -212,6 +212,36 @@ export default function RewindSettingsForm({
               defaultValue={rewindSettings.hiddenStories}
               placeholder={tCommon('none')}
             />
+            <label className='input-wrapper'>
+              <input
+                key={`excluded-genres-${rewindSettings.excludedGenres.join(',')}`}
+                type='text'
+                className='input'
+                name='excludedGenres'
+                defaultValue={rewindSettings.excludedGenres.join(', ')}
+                placeholder={tCommon('none')}
+                autoComplete='off'
+              />
+              <span className='label'>
+                <span className='label-wrapper'>{t('excludedGenres')}</span>
+                <small>{t('excludedGenresDescription')}</small>
+              </span>
+            </label>
+            <label className='input-wrapper'>
+              <input
+                key={`avoided-words-${rewindSettings.themeAvoidedWords.join(',')}`}
+                type='text'
+                className='input'
+                name='themeAvoidedWords'
+                defaultValue={rewindSettings.themeAvoidedWords.join(', ')}
+                placeholder={tCommon('none')}
+                autoComplete='off'
+              />
+              <span className='label'>
+                <span className='label-wrapper'>{t('themeAvoidedWords')}</span>
+                <small>{t('themeAvoidedWordsDescription')}</small>
+              </span>
+            </label>
             <Switch
               key={`snow-${rewindSettings.isSnowActive}`}
               className='switch'

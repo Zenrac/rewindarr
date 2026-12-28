@@ -22,9 +22,13 @@ export function readConnectionForm(formData: FormData): ConnectionSettings {
     plexUrl: normalizeUrl(formData.get('plexUrl') as string),
     plexToken: ((formData.get('plexToken') as string | null) ?? '').trim(),
     jellyfinUrl: normalizeUrl(formData.get('jellyfinUrl') as string),
+    jellyfinApiKey: (
+      (formData.get('jellyfinApiKey') as string | null) ?? ''
+    ).trim(),
     jellyfinPublicUrl: normalizeUrl(
       formData.get('jellyfinPublicUrl') as string,
     ),
+    isQuickConnectFirst: formData.get('isQuickConnectFirst') === 'on',
     complete: true,
   }
 }

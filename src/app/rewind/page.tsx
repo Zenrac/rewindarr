@@ -40,6 +40,7 @@ import {
   getOwnOnlyUserId,
   getViewer,
 } from '@/utils/helpers'
+import { getJellyfinThemeUrl } from '@/utils/jellyfinAudio'
 import {
   PreviewItem,
   getPreviewUrl,
@@ -139,10 +140,19 @@ async function RewindContent({
   }
 
   if (!user && session?.user) {
+    let image = session.user.image
+
+    // Jellyfin's sign-in gives no picture, but the stats source has one
+    if (!image) {
+      const users = await getActiveUsers(settings)
+
+      image = users.find((u) => String(u.user_id) === session.user.id)?.thumb
+    }
+
     user = {
       id: session.user.id,
       name: await getOwnName(session.user.id, session.user.name ?? ''),
-      image: session.user.image,
+      image,
       isAdmin: session.user.isAdmin,
     }
   }
@@ -498,6 +508,7 @@ async function getRewind(
     isThemeMusicActive
       ? [
           getPlexThemeUrl(settings, show?.rating_key),
+          getJellyfinThemeUrl(settings, show?.rating_key),
           getThemeSongUrl(show?.tvdb_id),
           getPreview(toSoundtrackItem('show', show?.tmdb_id)),
         ].filter((url) => url !== null)
@@ -507,6 +518,7 @@ async function getRewind(
     isThemeMusicActive
       ? [
           getPlexThemeUrl(settings, movie.rating_key),
+          getJellyfinThemeUrl(settings, movie.rating_key),
           getPreview(toSoundtrackItem('movie', movie.tmdb_id)),
         ].filter((url) => url !== null)
       : []

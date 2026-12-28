@@ -10,6 +10,7 @@ import { ConnectionError } from '@/utils/connectionErrors'
 import { readConnectionForm } from '@/utils/connectionForm'
 import { maskApiKeys, restoreApiKeys } from '@/utils/connectionSecrets'
 import {
+  testJellyfinApiKey,
   testMediaServerUrl,
   testPlexToken,
   testSeerr,
@@ -49,6 +50,8 @@ const baseSchema = z.object({
   jellyfinUrl: httpUrl.or(z.literal('')),
   jellyfinPublicUrl: httpUrl.or(z.literal('')),
   plexToken: z.string().optional(),
+  jellyfinApiKey: z.string().optional(),
+  isQuickConnectFirst: z.boolean(),
   complete: z.boolean(),
 })
 const schema = z.discriminatedUnion('statisticsSource', [
@@ -174,6 +177,17 @@ async function testAndSave(
         if (error) {
           return fail(serverName, error)
         }
+      }
+    }
+
+    if (data.mediaServerType === 'jellyfin' && data.jellyfinApiKey) {
+      const error = await testJellyfinApiKey(
+        data.jellyfinUrl,
+        data.jellyfinApiKey,
+      )
+
+      if (error) {
+        return fail('Jellyfin', error)
       }
     }
 
