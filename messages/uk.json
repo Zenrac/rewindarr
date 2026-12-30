@@ -316,6 +316,9 @@
         "movies_directors": "Режисери",
         "movies_actors": "Кіноактори",
         "movies_genres": "Жанри фільмів",
+        "studios": "Студії",
+        "source_material": "Першоджерело",
+        "airing_season": "Сезон показу",
         "audio": "Музика",
         "audio_top": "Улюблені виконавці",
         "comfort_watch": "До чого ви поверталися",
@@ -345,6 +348,8 @@
       "themeAvoidedWordsDescription": "Слова в назві файлу, розділені комами. Ці теми відтворюються, лише коли немає інших",
       "themeMusic": "Музичні теми",
       "themeMusicDescription": "Відтворює музику з улюблених творів глядача",
+      "anilist": "Історії про аніме",
+      "anilistDescription": "Студії, першоджерело та сезон показу з AniList. Надсилає AniList ідентифікатори переглянутих аніме та завантажує список Fribb з GitHub",
       "musicTrack": "Фоновий трек",
       "musicTrackDescription": "До {size}",
       "musicFileDetails": "{format} · {size}",
@@ -611,6 +616,29 @@
       "you": "Ви",
       "allUsers": "Усі користувачі",
       "averageUser": "У середньому на користувача"
+    },
+    "Anime": {
+      "studios": "{count, plural, one {<top>Студія</top>} few {<top># студії</top>} other {<top># студій</top>}} за вашим роком",
+      "sources": "Звідки взялися <top>ваші аніме</top>",
+      "season": "Вас не відпускав сезон <season>{seasonName, select, WINTER {зима} SPRING {весна} SUMMER {літо} other {осінь}} {year}</season>",
+      "seasonShare": "На нього припало <share>{shareValue, number, percent}</share> вашого часу з аніме",
+      "sourceNames": {
+        "ORIGINAL": "Оригінальний твір",
+        "MANGA": "Манґа",
+        "LIGHT_NOVEL": "Ранобе",
+        "VISUAL_NOVEL": "Візуальна новела",
+        "VIDEO_GAME": "Відеогра",
+        "OTHER": "Інше",
+        "NOVEL": "Роман",
+        "DOUJINSHI": "Додзінсі",
+        "ANIME": "Аніме",
+        "WEB_NOVEL": "Вебновела",
+        "LIVE_ACTION": "Ігрове кіно",
+        "GAME": "Гра",
+        "COMIC": "Комікс",
+        "MULTIMEDIA_PROJECT": "Мультимедійний проєкт",
+        "PICTURE_BOOK": "Книжка з картинками"
+      }
     },
     "Welcome": {
       "welcome": "<user>{userValue}!</user> Вітаємо у вашому <rewind>{hasServerName, select, true {Rewind на {serverName}} other {Rewind}}</rewind>",

@@ -316,6 +316,9 @@
         "movies_directors": "Réalisateurs",
         "movies_actors": "Acteurs de films",
         "movies_genres": "Genres de films",
+        "studios": "Studios",
+        "source_material": "Œuvre d’origine",
+        "airing_season": "Saison de diffusion",
         "audio": "Musique",
         "audio_top": "Top des artistes",
         "comfort_watch": "Valeur sûre",
@@ -345,6 +348,8 @@
       "themeAvoidedWordsDescription": "Mots dans le nom du fichier, séparés par des virgules. Ces thèmes passent en dernier",
       "themeMusic": "Génériques",
       "themeMusicDescription": "Joue la musique des favoris du spectateur",
+      "anilist": "Stories animés",
+      "anilistDescription": "Studios, œuvre d'origine et saison de diffusion via AniList. Envoie à AniList les ID des animés regardés et télécharge la liste anime de Fribb depuis GitHub",
       "musicTrack": "Musique de fond",
       "musicTrackDescription": "Jusqu'à {size}",
       "musicFileDetails": "{format} · {size}",
@@ -611,6 +616,29 @@
       "you": "Vous",
       "allUsers": "Tous les utilisateurs",
       "averageUser": "Utilisateur moyen"
+    },
+    "Anime": {
+      "studios": "{count, plural, one {Le <top>studio</top>} other {Les <top># studios</top>}} derrière ton année",
+      "sources": "D'où viennent <top>tes animés</top>",
+      "season": "Tu n'as pas quitté <season>{seasonName, select, WINTER {l’hiver} SPRING {le printemps} SUMMER {l’été} other {l’automne}} {year}</season>",
+      "seasonShare": "Cette saison a eu <share>{shareValue, number, percent}</share> de ton temps devant des animés",
+      "sourceNames": {
+        "ORIGINAL": "Œuvre originale",
+        "MANGA": "Manga",
+        "LIGHT_NOVEL": "Light novel",
+        "VISUAL_NOVEL": "Visual novel",
+        "VIDEO_GAME": "Jeu vidéo",
+        "OTHER": "Autre",
+        "NOVEL": "Roman",
+        "DOUJINSHI": "Doujinshi",
+        "ANIME": "Anime",
+        "WEB_NOVEL": "Web novel",
+        "LIVE_ACTION": "Prises de vues réelles",
+        "GAME": "Jeu",
+        "COMIC": "BD",
+        "MULTIMEDIA_PROJECT": "Projet multimédia",
+        "PICTURE_BOOK": "Album illustré"
+      }
     },
     "Welcome": {
       "welcome": "Bienvenue dans votre <rewind>{hasServerName, select, true {{serverName} Rewind} other {Rewind}}</rewind>, <user>{userValue} !</user>",

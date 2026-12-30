@@ -10,6 +10,7 @@ import {
 import { SocialItem } from '@/types/rewindSocial'
 import { ItemRow, Library, TopPerson } from '@/types/statsSource'
 import { TitleCard } from '@/types/titleMoments'
+import { getAnimeStats } from '@/utils/animeStats'
 import { PLAY_LIBRARY_TYPES, TIME_ZONE_COOKIE_NAME } from '@/utils/constants'
 import {
   formatMonthYear,
@@ -343,6 +344,11 @@ async function getRewind(
     userId: user.id,
     libraries,
   })
+  const playbackAveragePlaysRequest = settings.rewind.hiddenStories.includes(
+    'platform',
+  )
+    ? Promise.resolve(null)
+    : getStatsSource(settings).getHistoryPlays({ since, until, libraries })
   const [
     locale,
     totals,
@@ -407,7 +413,7 @@ async function getRewind(
   // The viewer's plays in the period, and all of them up to its end once the
   // whole history has been read, for what was new to them and what they never
   // finished
-  const [plays, allPlays] = await Promise.all([
+  const [plays, allPlays, playbackAveragePlays] = await Promise.all([
     userPlaysRequest,
     hasFirstPlayTotals
       ? getStatsSource(settings).getHistoryPlays({
@@ -417,7 +423,20 @@ async function getRewind(
           libraries,
         })
       : null,
+    playbackAveragePlaysRequest,
   ])
+  const filteredPlaybackAveragePlays = playbackAveragePlays?.filter(
+    (play) =>
+      !!play.userId &&
+      (!settings.general.excludedUsers.includes(play.userId) ||
+        play.userId === user.id),
+  )
+  const comparisonPlays =
+    filteredPlaybackAveragePlays?.some((play) => play.userId === user.id) ||
+    !filteredPlaybackAveragePlays
+      ? filteredPlaybackAveragePlays
+      : [...filteredPlaybackAveragePlays, ...plays]
+  const anime = await getAnimeStats(plays)
   const titleMoments = await getTitleMoments(
     plays,
     allPlays,
@@ -461,13 +480,14 @@ async function getRewind(
   )
   const userRewind: UserRewind = {
     monthlyHighlights,
-    playback: getPlaybackPreferences(plays),
+    playback: getPlaybackPreferences(plays, comparisonPlays ?? []),
     duration: totals.duration,
     usersTop: usersTop?.items ?? null,
     shows: { top: topMediaItems.shows, ...totals.shows },
     movies: { top: topMediaItems.movies, ...totals.movies },
     people,
     genres,
+    anime,
     audio: { top: topMediaItems.audio, ...totals.audio, topTrack },
     titleMoments,
     yearOverYear,

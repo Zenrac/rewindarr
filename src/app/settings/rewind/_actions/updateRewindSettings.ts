@@ -42,6 +42,7 @@ export default async function saveRewindSettings(
       excludedGenres: z.array(z.string()).optional(),
       themeAvoidedWords: z.array(z.string()).optional(),
       isThemeMusicActive: z.boolean().optional(),
+      isAnilistActive: z.boolean().optional(),
       isSnowActive: z.boolean().optional(),
       isAutoplayActive: z.boolean().optional(),
       autoplaySpeed: z.enum(AUTOPLAY_SPEEDS).optional(),
@@ -110,6 +111,12 @@ export default async function saveRewindSettings(
       .map((word) => word.trim())
       .filter(Boolean)
     data.isThemeMusicActive = formData.get('isThemeMusicActive') === 'on'
+
+    // Its switch is only there with Jellyfin
+    if (getSettings().connection.mediaServerType === 'jellyfin') {
+      data.isAnilistActive = formData.get('isAnilistActive') === 'on'
+    }
+
     data.isSnowActive = formData.get('isSnowActive') === 'on'
     data.isAutoplayActive = formData.get('isAutoplayActive') === 'on'
     data.autoplaySpeed = formData.get('autoplaySpeed') as AutoplaySpeed

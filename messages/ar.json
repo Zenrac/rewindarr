@@ -316,6 +316,9 @@
         "movies_directors": "المخرجون",
         "movies_actors": "ممثلو الأفلام",
         "movies_genres": "تصنيفات الأفلام",
+        "studios": "الاستوديوهات",
+        "source_material": "العمل الأصلي",
+        "airing_season": "موسم العرض",
         "audio": "الموسيقى",
         "audio_top": "أفضل الفنانين",
         "comfort_watch": "المشاهدة المريحة",
@@ -345,6 +348,8 @@
       "themeAvoidedWordsDescription": "كلمات في اسم الملف، مفصولة بفاصلة إنجليزية (,). لا تُشغَّل هذه الشارات إلا عند عدم وجود غيرها",
       "themeMusic": "أغاني الشارات",
       "themeMusicDescription": "يشغّل موسيقى من مفضلات المشاهد",
+      "anilist": "قصص الأنمي",
+      "anilistDescription": "الاستوديوهات والعمل الأصلي وموسم العرض من AniList. يرسل إلى AniList معرّفات الأنمي المشاهَد وينزّل قائمة Fribb من GitHub",
       "musicTrack": "المقطع الموسيقي في الخلفية",
       "musicTrackDescription": "حتى {size}",
       "musicFileDetails": "{format} · {size}",
@@ -611,6 +616,29 @@
       "you": "أنت",
       "allUsers": "كل المستخدمين",
       "averageUser": "المستخدم المتوسط"
+    },
+    "Anime": {
+      "studios": "{count, plural, one {<top>الاستوديو</top> الذي} other {<top>الاستوديوهات</top> التي}} صنعت عامك",
+      "sources": "من أين جاءت <top>أنمياتك</top>",
+      "season": "لم تستطع مغادرة <season>{seasonName, select, WINTER {شتاء} SPRING {ربيع} SUMMER {صيف} other {خريف}} {year}</season>",
+      "seasonShare": "نال <share>{shareValue, number, percent}</share> من وقت مشاهدتك للأنمي",
+      "sourceNames": {
+        "ORIGINAL": "عمل أصلي",
+        "MANGA": "مانغا",
+        "LIGHT_NOVEL": "رواية خفيفة",
+        "VISUAL_NOVEL": "رواية مرئية",
+        "VIDEO_GAME": "لعبة فيديو",
+        "OTHER": "أخرى",
+        "NOVEL": "رواية",
+        "DOUJINSHI": "دوجينشي",
+        "ANIME": "أنمي",
+        "WEB_NOVEL": "رواية ويب",
+        "LIVE_ACTION": "تمثيل حي",
+        "GAME": "لعبة",
+        "COMIC": "قصص مصورة",
+        "MULTIMEDIA_PROJECT": "مشروع وسائط متعددة",
+        "PICTURE_BOOK": "كتاب مصور"
+      }
     },
     "Welcome": {
       "welcome": "مرحبًا بك في <rewind>{hasServerName, select, true {Rewind {serverName}} other {Rewind}}</rewind> الخاص بك، <user>{userValue}!</user>",

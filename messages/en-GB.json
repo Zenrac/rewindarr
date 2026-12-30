@@ -316,6 +316,9 @@
         "movies_directors": "Directors",
         "movies_actors": "Movie actors",
         "movies_genres": "Movie genres",
+        "studios": "Studios",
+        "source_material": "Source material",
+        "airing_season": "Broadcast season",
         "audio": "Music",
         "audio_top": "Top artists",
         "comfort_watch": "Comfort watch",
@@ -345,6 +348,8 @@
       "themeAvoidedWordsDescription": "Words in the file name, separated by commas. These themes only play when there is no other",
       "themeMusic": "Theme songs",
       "themeMusicDescription": "Plays music from the viewer's favourites",
+      "anilist": "Anime stories",
+      "anilistDescription": "Studios, source material and broadcast season from AniList. Sends AniList the IDs of the anime watched, and downloads Fribb's anime list from GitHub",
       "musicTrack": "Background track",
       "musicTrackDescription": "Up to {size}",
       "musicFileDetails": "{format} · {size}",
@@ -611,6 +616,29 @@
       "you": "You",
       "allUsers": "All users",
       "averageUser": "Average user"
+    },
+    "Anime": {
+      "studios": "The <top>{count, plural, one {studio} other {# studios}}</top> behind your year",
+      "sources": "Where your anime came <top>from</top>",
+      "season": "You couldn't leave <season>{seasonName, select, WINTER {winter} SPRING {spring} SUMMER {summer} other {autumn}} {year}</season>",
+      "seasonShare": "It got <share>{shareValue, number, percent}</share> of your anime time",
+      "sourceNames": {
+        "ORIGINAL": "Original",
+        "MANGA": "Manga",
+        "LIGHT_NOVEL": "Light novel",
+        "VISUAL_NOVEL": "Visual novel",
+        "VIDEO_GAME": "Video game",
+        "OTHER": "Other",
+        "NOVEL": "Novel",
+        "DOUJINSHI": "Doujinshi",
+        "ANIME": "Anime",
+        "WEB_NOVEL": "Web novel",
+        "LIVE_ACTION": "Live action",
+        "GAME": "Game",
+        "COMIC": "Comic",
+        "MULTIMEDIA_PROJECT": "Multimedia project",
+        "PICTURE_BOOK": "Picture book"
+      }
     },
     "Welcome": {
       "welcome": "Welcome to your <rewind>{hasServerName, select, true {{serverName} Rewind} other {Rewind}}</rewind>, <user>{userValue}!</user>",

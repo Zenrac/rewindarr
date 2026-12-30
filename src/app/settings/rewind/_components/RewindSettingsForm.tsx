@@ -18,6 +18,9 @@ import { getOpenPages, Viewer } from '@/utils/helpers'
 import { FIRST_YEAR, getRewindPeriodType } from '@/utils/rewindPeriod'
 import {
   BackwardIcon,
+  BookOpenIcon,
+  BuildingOffice2Icon,
+  SunIcon,
   CalendarDaysIcon,
   CalendarIcon,
   ChartBarIcon,
@@ -76,6 +79,9 @@ const STORY_ICONS: Record<
   movies_directors: VideoCameraIcon,
   movies_actors: UserIcon,
   movies_genres: TagIcon,
+  studios: BuildingOffice2Icon,
+  source_material: BookOpenIcon,
+  airing_season: SunIcon,
   audio: MEDIA_ICONS.artist,
   audio_top: MEDIA_ICONS.artist,
   comfort_watch: HeartIcon,
@@ -270,6 +276,20 @@ export default function RewindSettingsForm({
                 <small>{t('themeMusicDescription')}</small>
               </span>
             </Switch>
+            {settings.connection.mediaServerType === 'jellyfin' && (
+              <Switch
+                key={`anilist-${rewindSettings.isAnilistActive}`}
+                className='switch items-start'
+                name='isAnilistActive'
+                defaultSelected={rewindSettings.isAnilistActive}
+              >
+                <div className='indicator' />
+                <span className='label'>
+                  <span className='label-wrapper'>{t('anilist')}</span>
+                  <small>{t('anilistDescription')}</small>
+                </span>
+              </Switch>
+            )}
             <RewindMusicUpload initialMusic={settings.rewind.music} />
           </section>
           <section className='group-settings group'>

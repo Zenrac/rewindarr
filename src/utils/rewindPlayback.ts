@@ -92,9 +92,58 @@ function getShares(
 
 export function getPlaybackPreferences(
   plays: HistoryPlay[],
+  comparisonPlays: HistoryPlay[] = [],
 ): PlaybackPreferences {
+  const platformShares = getShares(plays, getPlatformName)
+  const comparisonShares = getShares(comparisonPlays, getPlatformName)
+  const comparisonByName = new Map(
+    comparisonShares.map((platform) => [platform.name, platform.share]),
+  )
+
   return {
-    platforms: getShares(plays, getPlatformName),
+    platforms: platformShares.map((platform) => {
+      const platformPlays = plays.filter(
+        (play) => getPlatformName(play) === platform.name,
+      )
+      const decisionTotals = new Map<
+        'Direct Play' | 'Copy' | 'Transcode',
+        number
+      >()
+
+      for (const play of platformPlays) {
+        const decision =
+          play.transcodeDecision?.toLowerCase() === 'directplay'
+            ? 'Direct Play'
+            : play.transcodeDecision?.toLowerCase() === 'copy'
+              ? 'Copy'
+              : play.transcodeDecision?.toLowerCase() === 'transcode'
+                ? 'Transcode'
+                : null
+
+        if (decision) {
+          decisionTotals.set(
+            decision,
+            (decisionTotals.get(decision) ?? 0) + Math.max(0, play.durationMs),
+          )
+        }
+      }
+
+      const decisionDuration = [...decisionTotals.values()].reduce(
+        (total, duration) => total + duration,
+        0,
+      )
+
+      return {
+        ...platform,
+        averageShare: comparisonPlays.length
+          ? (comparisonByName.get(platform.name) ?? null)
+          : null,
+        transcoding: [...decisionTotals.entries()].map(([name, duration]) => ({
+          name,
+          share: decisionDuration > 0 ? duration / decisionDuration : 0,
+        })),
+      }
+    }),
     audioLanguages: getShares(plays, (play) =>
       normalizeLanguage(play.audioLanguage),
     ),

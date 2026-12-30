@@ -316,6 +316,9 @@
         "movies_directors": "Regisseure",
         "movies_actors": "Filmschauspieler",
         "movies_genres": "Filmgenres",
+        "studios": "Studios",
+        "source_material": "Vorlage",
+        "airing_season": "Ausstrahlungssaison",
         "audio": "Musik",
         "audio_top": "Top-Künstler",
         "comfort_watch": "Wohlfühltitel",
@@ -345,6 +348,8 @@
       "themeAvoidedWordsDescription": "Wörter im Dateinamen, durch Kommas getrennt. Diese Titelmelodien laufen nur, wenn es keine anderen gibt",
       "themeMusic": "Titelmelodien",
       "themeMusicDescription": "Spielt Musik aus den Favoriten des Zuschauers",
+      "anilist": "Anime-Stories",
+      "anilistDescription": "Studios, Vorlage und Ausstrahlungssaison von AniList. Sendet AniList die IDs der gesehenen Anime und lädt die Anime-Liste von Fribb von GitHub",
       "musicTrack": "Hintergrundmusik",
       "musicTrackDescription": "Bis zu {size}",
       "musicFileDetails": "{format} · {size}",
@@ -611,6 +616,29 @@
       "you": "Du",
       "allUsers": "Alle Benutzer",
       "averageUser": "Durchschnittsbenutzer"
+    },
+    "Anime": {
+      "studios": "{count, plural, one {Das <top>Studio</top>} other {Die <top># Studios</top>}} hinter deinem Jahr",
+      "sources": "Daher stammen <top>deine Anime</top>",
+      "season": "Du kamst nicht los vom <season>{seasonName, select, WINTER {Winter} SPRING {Frühling} SUMMER {Sommer} other {Herbst}} {year}</season>",
+      "seasonShare": "<share>{shareValue, number, percent}</share> deiner Anime-Zeit gingen dorthin",
+      "sourceNames": {
+        "ORIGINAL": "Originalwerk",
+        "MANGA": "Manga",
+        "LIGHT_NOVEL": "Light Novel",
+        "VISUAL_NOVEL": "Visual Novel",
+        "VIDEO_GAME": "Videospiel",
+        "OTHER": "Sonstiges",
+        "NOVEL": "Roman",
+        "DOUJINSHI": "Doujinshi",
+        "ANIME": "Anime",
+        "WEB_NOVEL": "Web Novel",
+        "LIVE_ACTION": "Realfilm",
+        "GAME": "Spiel",
+        "COMIC": "Comic",
+        "MULTIMEDIA_PROJECT": "Multimediaprojekt",
+        "PICTURE_BOOK": "Bilderbuch"
+      }
     },
     "Welcome": {
       "welcome": "Willkommen zu deinem <rewind>{hasServerName, select, true {{serverName} Rewind} other {Rewind}}</rewind>, <user>{userValue}!</user>",

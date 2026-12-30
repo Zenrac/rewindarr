@@ -74,7 +74,7 @@ export function getJellyfinThemeUrl(
 }
 
 // A redirect isn't followed, as the key would go with it
-async function fetchJellyfin(
+export async function fetchJellyfin(
   settings: Settings,
   path: string,
   headers: Record<string, string> = {},
