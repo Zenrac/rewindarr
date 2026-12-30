@@ -316,6 +316,9 @@
         "movies_directors": "Reżyserzy",
         "movies_actors": "Aktorzy filmowi",
         "movies_genres": "Gatunki filmów",
+        "studios": "Studia",
+        "source_material": "Pierwowzór",
+        "airing_season": "Sezon emisji",
         "audio": "Muzyka",
         "audio_top": "Najczęściej słuchani wykonawcy",
         "comfort_watch": "Tytuły, do których wracasz",
@@ -345,6 +348,8 @@
       "themeAvoidedWordsDescription": "Słowa w nazwie pliku, oddzielone przecinkami. Te motywy są odtwarzane tylko wtedy, gdy nie ma innych",
       "themeMusic": "Motywy muzyczne",
       "themeMusicDescription": "Odtwarza muzykę z ulubionych tytułów widza",
+      "anilist": "Relacje o anime",
+      "anilistDescription": "Studia, pierwowzór i sezon emisji z AniList. Wysyła do AniList identyfikatory obejrzanych anime i pobiera z GitHuba listę Fribba",
       "musicTrack": "Muzyka w tle",
       "musicTrackDescription": "Do {size}",
       "musicFileDetails": "{format} · {size}",
@@ -611,6 +616,29 @@
       "you": "Ty",
       "allUsers": "Wszyscy użytkownicy",
       "averageUser": "Przeciętny użytkownik"
+    },
+    "Anime": {
+      "studios": "{count, plural, one {<top>Studio</top>} few {<top># studia</top>} other {<top># studiów</top>}} stojące za twoim rokiem",
+      "sources": "Skąd wzięły się <top>twoje anime</top>",
+      "season": "Nie dało się cię oderwać od sezonu <season>{seasonName, select, WINTER {zima} SPRING {wiosna} SUMMER {lato} other {jesień}} {year}</season>",
+      "seasonShare": "Przypadło na niego <share>{shareValue, number, percent}</share> twojego czasu z anime",
+      "sourceNames": {
+        "ORIGINAL": "Oryginał",
+        "MANGA": "Manga",
+        "LIGHT_NOVEL": "Light novel",
+        "VISUAL_NOVEL": "Visual novel",
+        "VIDEO_GAME": "Gra wideo",
+        "OTHER": "Inne",
+        "NOVEL": "Powieść",
+        "DOUJINSHI": "Doujinshi",
+        "ANIME": "Anime",
+        "WEB_NOVEL": "Powieść internetowa",
+        "LIVE_ACTION": "Film aktorski",
+        "GAME": "Gra",
+        "COMIC": "Komiks",
+        "MULTIMEDIA_PROJECT": "Projekt multimedialny",
+        "PICTURE_BOOK": "Książka obrazkowa"
+      }
     },
     "Welcome": {
       "welcome": "Cześć, <user>{userValue}!</user> Oto twoje <rewind>{hasServerName, select, true {podsumowanie Rewind na serwerze {serverName}} other {podsumowanie Rewind}}</rewind>",

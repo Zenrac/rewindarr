@@ -106,6 +106,8 @@ export type RewindSettings = {
   // Genre names left out of the genre rankings and the taste match, in any
   // case. Their titles still count everywhere else.
   excludedGenres: string[]
+  // The anime stories, which ask AniList about the titles watched on Jellyfin
+  isAnilistActive: boolean
   // Words that put a theme last
   themeAvoidedWords: string[]
   // The theme songs of the viewer's top show, top movie and binged show, and

@@ -13,6 +13,7 @@ import { hasRewindPlays } from '@/utils/helpers'
 import { FC } from 'react'
 import Snow from './Snow'
 import Stories, { Story } from './Stories'
+import StoryAiringSeason from './Stories/AiringSeason'
 import StoryAudio from './Stories/Audio'
 import StoryAudioTop from './Stories/AudioTop'
 import StoryBiggestDay from './Stories/BiggestDay'
@@ -42,6 +43,8 @@ import StoryShows from './Stories/Shows'
 import StoryShowsActors from './Stories/ShowsActors'
 import StoryShowsGenres from './Stories/ShowsGenres'
 import StoryShowsTop from './Stories/ShowsTop'
+import StorySourceMaterial from './Stories/SourceMaterial'
+import StoryStudios from './Stories/Studios'
 import StorySummary from './Stories/Summary'
 import StoryTasteMatch from './Stories/TasteMatch'
 import StoryTimeTravel from './Stories/TimeTravel'
@@ -289,6 +292,15 @@ function getStories(
       : []),
     ...(userRewind.genres.movies.length && hasMovieLibraries
       ? [createStory('movies_genres', StoryMoviesGenres)]
+      : []),
+    ...(userRewind.anime?.studios.length
+      ? [createStory('studios', StoryStudios)]
+      : []),
+    ...(userRewind.anime?.sources.length
+      ? [createStory('source_material', StorySourceMaterial)]
+      : []),
+    ...(userRewind.anime?.season
+      ? [createStory('airing_season', StoryAiringSeason)]
       : []),
     ...(userRewind.duration.user && hasAudioLibraries && userRewind.audio.top[0]
       ? [createStory('audio', StoryAudio)]

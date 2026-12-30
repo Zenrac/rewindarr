@@ -10,6 +10,7 @@ import {
 import { SocialItem } from '@/types/rewindSocial'
 import { ItemRow, Library, TopPerson } from '@/types/statsSource'
 import { TitleCard } from '@/types/titleMoments'
+import { getAnimeStats } from '@/utils/animeStats'
 import { PLAY_LIBRARY_TYPES, TIME_ZONE_COOKIE_NAME } from '@/utils/constants'
 import {
   formatMonthYear,
@@ -435,6 +436,7 @@ async function getRewind(
     !filteredPlaybackAveragePlays
       ? filteredPlaybackAveragePlays
       : [...filteredPlaybackAveragePlays, ...plays]
+  const anime = await getAnimeStats(plays)
   const titleMoments = await getTitleMoments(
     plays,
     allPlays,
@@ -472,6 +474,7 @@ async function getRewind(
     movies: { top: topMediaItems.movies, ...totals.movies },
     people,
     genres,
+    anime,
     audio: { top: topMediaItems.audio, ...totals.audio, topTrack },
     titleMoments,
     yearOverYear,

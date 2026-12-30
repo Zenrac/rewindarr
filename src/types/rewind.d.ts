@@ -1,6 +1,7 @@
 import { ItemRow, Library } from '@/types/statsSource'
 import { RewindMoments } from '@/utils/rewindMoments'
 import { RequestsWatched } from '@/utils/rewindSocial'
+import { AnimeStats } from './anime'
 import { RewindPersonality } from './rewindPersonality'
 import { RewindSocial } from './rewindSocial'
 import { PublicSettings } from './settings'
@@ -130,6 +131,8 @@ export type UserRewind = {
   movies: LibraryRewind
   people: TopPeople
   genres: Genres
+  // Null when the anime stories are off, or too little is known
+  anime?: AnimeStats | null
   audio: LibraryRewind & {
     // The user's most played track, null without any
     topTrack: TopTrack | null

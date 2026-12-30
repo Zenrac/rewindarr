@@ -316,6 +316,9 @@
         "movies_directors": "Režissöörid",
         "movies_actors": "Filmide näitlejad",
         "movies_genres": "Filmide žanrid",
+        "studios": "Stuudiod",
+        "source_material": "Algallikas",
+        "airing_season": "Eetrihooaeg",
         "audio": "Muusika",
         "audio_top": "Lemmikartistid",
         "comfort_watch": "Korduvalt vaadatud lemmik",
@@ -345,6 +348,8 @@
       "themeAvoidedWordsDescription": "Sõnad failinimes, komadega eraldatud. Neid meloodiaid esitatakse ainult siis, kui muid pole",
       "themeMusic": "Tunnusmeloodiad",
       "themeMusicDescription": "Mängib muusikat vaataja lemmikutest",
+      "anilist": "Anime lood",
+      "anilistDescription": "Stuudiod, algallikas ja eetrihooaeg AniListist. Saadab AniListile vaadatud animede ID-d ja laadib GitHubist alla Fribbi animeloendi",
       "musicTrack": "Taustamuusika",
       "musicTrackDescription": "Kuni {size}",
       "musicFileDetails": "{format} · {size}",
@@ -611,6 +616,29 @@
       "you": "Sina",
       "allUsers": "Kõik kasutajad",
       "averageUser": "Keskmine kasutaja"
+    },
+    "Anime": {
+      "studios": "{count, plural, one {<top>Stuudio</top>} other {<top># stuudiot</top>}} sinu aasta taga",
+      "sources": "Kust <top>sinu animed</top> pärit on",
+      "season": "Sa ei saanud lahti hooajast <season>{seasonName, select, WINTER {talv} SPRING {kevad} SUMMER {suvi} other {sügis}} {year}</season>",
+      "seasonShare": "See sai <share>{shareValue, number, percent}</share> sinu animeajast",
+      "sourceNames": {
+        "ORIGINAL": "Originaalteos",
+        "MANGA": "Manga",
+        "LIGHT_NOVEL": "Kergromaan",
+        "VISUAL_NOVEL": "Visuaalromaan",
+        "VIDEO_GAME": "Videomäng",
+        "OTHER": "Muu",
+        "NOVEL": "Romaan",
+        "DOUJINSHI": "Doujinshi",
+        "ANIME": "Anime",
+        "WEB_NOVEL": "Veebiromaan",
+        "LIVE_ACTION": "Mängufilm",
+        "GAME": "Mäng",
+        "COMIC": "Koomiks",
+        "MULTIMEDIA_PROJECT": "Multimeediaprojekt",
+        "PICTURE_BOOK": "Pildiraamat"
+      }
     },
     "Welcome": {
       "welcome": "Tere tulemast oma <rewind>{hasServerName, select, true {{serverName} Rewind'i} other {Rewind'i}}</rewind>, <user>{userValue}!</user>",
