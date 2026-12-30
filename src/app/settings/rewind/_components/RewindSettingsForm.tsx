@@ -36,6 +36,8 @@ import {
   UserIcon,
   UsersIcon,
   VideoCameraIcon,
+  MegaphoneIcon,
+  SignalIcon,
 } from '@heroicons/react/24/outline'
 import { useFormatter, useTranslations } from 'next-intl'
 import Link from 'next/link'
@@ -82,6 +84,12 @@ const STORY_ICONS: Record<
   studios: BuildingOffice2Icon,
   source_material: BookOpenIcon,
   airing_season: SunIcon,
+  simulcast: SignalIcon,
+  trendsetter: MegaphoneIcon,
+  anime_tags: TagIcon,
+  anime_protagonists: UserIcon,
+  anime_low: SparklesIcon,
+  anime_high: ChartBarIcon,
   audio: MEDIA_ICONS.artist,
   audio_top: MEDIA_ICONS.artist,
   comfort_watch: HeartIcon,

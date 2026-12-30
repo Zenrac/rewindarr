@@ -28,6 +28,21 @@ type AnilistMedia = {
   source: string | null
   season: AnimeMedia['season']
   seasonYear: number | null
+  endDate?: {
+    year: number | null
+    month: number | null
+    day: number | null
+  } | null
+  coverImage?: { large: string | null } | null
+  popularity?: number | null
+  averageScore?: number | null
+  tags?: {
+    name: string
+    rank: number
+    isAdult: boolean
+    isMediaSpoiler: boolean
+    isGeneralSpoiler: boolean
+  }[]
   studios: {
     edges: {
       isMain: boolean
@@ -37,7 +52,7 @@ type AnilistMedia = {
 }
 
 const ANILIST_URL = 'https://graphql.anilist.co'
-const VERSION = 1
+const VERSION = 4
 const PAGE_SIZE = 50
 const FOUND_TTL_MS = 30 * 24 * 60 * 60 * 1000
 const MISSING_TTL_MS = 7 * 24 * 60 * 60 * 1000
@@ -54,6 +69,11 @@ const QUERY = `query ($ids: [Int]) {
       source
       season
       seasonYear
+      endDate { year month day }
+      coverImage { large }
+      popularity
+      averageScore
+      tags { name rank isAdult isMediaSpoiler isGeneralSpoiler }
       studios { edges { isMain node { id name isAnimationStudio } } }
     }
   }
@@ -133,6 +153,26 @@ export function toAnimeMedia(media: AnilistMedia): AnimeMedia {
     source: media.source,
     season: media.season,
     seasonYear: media.seasonYear,
+    endsAt:
+      media.endDate?.year && media.endDate.month
+        ? Date.UTC(
+            media.endDate.year,
+            media.endDate.month - 1,
+            media.endDate.day ?? 28,
+          )
+        : null,
+    image: media.coverImage?.large ?? null,
+    popularity: media.popularity ?? null,
+    score: media.averageScore ?? null,
+    tags: (media.tags ?? [])
+      .filter(
+        (tag) =>
+          tag.rank >= 60 &&
+          !tag.isAdult &&
+          !tag.isMediaSpoiler &&
+          !tag.isGeneralSpoiler,
+      )
+      .map((tag) => tag.name),
     studios: studios.map(({ node }) => ({ id: node.id, name: node.name })),
   }
 }

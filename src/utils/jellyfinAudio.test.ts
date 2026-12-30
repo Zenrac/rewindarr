@@ -44,13 +44,17 @@ describe('getJellyfinThemeUrl', () => {
   it('signs a URL only with a key and a Jellyfin ID', () => {
     const settings = testSettings()
 
-    expect(getJellyfinThemeUrl(settings, SHOW)).toMatch(
+    expect(getJellyfinThemeUrl(settings, SHOW, 0)).toMatch(
       `/api/rewind/theme?key=${SHOW}&sig=`,
     )
-    expect(getJellyfinThemeUrl(settings, 42)).toBeNull()
+    expect(getJellyfinThemeUrl(settings, 42, 0)).toBeNull()
 
     settings.connection.jellyfinApiKey = ''
-    expect(getJellyfinThemeUrl(settings, SHOW)).toBeNull()
+    expect(getJellyfinThemeUrl(settings, SHOW, 0)).toBeNull()
+  })
+
+  it('puts the variant in the URL, to pick the same theme again', () => {
+    expect(getJellyfinThemeUrl(testSettings(), SHOW, 7)).toMatch(/&v=7$/)
   })
 })
 

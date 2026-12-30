@@ -319,6 +319,10 @@
         "studios": "الاستوديوهات",
         "source_material": "العمل الأصلي",
         "airing_season": "موسم العرض",
+        "anime_tags": "أهم وسوم الأنمي",
+        "anime_protagonists": "أبطال الأنمي",
+        "anime_low": "الأنمي الأقل شهرة والأقل تقييمًا",
+        "anime_high": "الأنمي الأكثر شهرة والأعلى تقييمًا",
         "audio": "الموسيقى",
         "audio_top": "أفضل الفنانين",
         "comfort_watch": "المشاهدة المريحة",
@@ -340,7 +344,9 @@
         "platform": "المنصة الرئيسية",
         "languages": "لغات الصوت والترجمة",
         "personality": "شخصية المشاهدة",
-        "summary": "الملخص"
+        "summary": "الملخص",
+        "trendsetter": "السبّاق",
+        "simulcast": "البث المتزامن أم اللحاق"
       },
       "excludedGenres": "الأنواع المستبعدة",
       "excludedGenresDescription": "لا تظهر في ترتيب الأنواع ولا في توافق الأذواق. افصل بينها بفاصلة إنجليزية (,) واكتبها كما تظهر في Rewind",
@@ -349,7 +355,7 @@
       "themeMusic": "أغاني الشارات",
       "themeMusicDescription": "يشغّل موسيقى من مفضلات المشاهد",
       "anilist": "قصص الأنمي",
-      "anilistDescription": "الاستوديوهات والعمل الأصلي وموسم العرض من AniList. يرسل إلى AniList معرّفات الأنمي المشاهَد وينزّل قائمة Fribb من GitHub",
+      "anilistDescription": "الاستوديوهات والعمل الأصلي وموسم العرض والوسوم والتقييمات من AniList. يرسل إلى AniList معرّفات الأنمي المشاهَد وينزّل قائمة Fribb من GitHub. يحمّل متصفح المشاهد الملصقات وصور الشخصيات مباشرةً من AniList",
       "musicTrack": "المقطع الموسيقي في الخلفية",
       "musicTrackDescription": "حتى {size}",
       "musicFileDetails": "{format} · {size}",
@@ -618,10 +624,28 @@
       "averageUser": "المستخدم المتوسط"
     },
     "Anime": {
+      "topTags": "<tag>أهم 8 وسوم</tag> لهذا العام",
+      "protagonists": "من <lead>قاد القصص</lead> التي شاهدتها؟",
+      "maleProtagonist": "بطل",
+      "femaleProtagonist": "بطلة",
+      "lowStoryTitle": "الأنمي <highlight>الأقل شهرة والأقل تقييمًا</highlight>",
+      "highStoryTitle": "الأنمي <highlight>الأكثر شهرة والأعلى تقييمًا</highlight>",
+      "mixedStoryTitle": "<highlight>أبرز أنميك</highlight>",
+      "hiddenLabel": "الأقل شهرة",
+      "hiddenValue": "{value, number} شخصًا فقط لديهم هذا العمل في AniList، ومع ذلك قضيت معه {time}",
+      "worstLabel": "الأقل تقييمًا",
+      "worstValue": "تقييمه {value}/100 على AniList، ومع ذلك شاهدته لمدة {time}",
+      "popularLabel": "الأكثر شهرة",
+      "popularValue": "{value, number} شخصًا لديهم هذا العمل في AniList، وقضيت معه {time}",
+      "bestLabel": "الأعلى تقييمًا",
+      "bestValue": "تقييمه {value}/100 على AniList، وقضيت معه {time}",
+      "voiceOf": "صوت {name}",
+      "seasonLabel": "{seasonName, select, WINTER {شتاء} SPRING {ربيع} SUMMER {صيف} other {خريف}}",
+      "topSeason": "<season>مواسم الأنمي</season> لعام {year} التي شاهدتها أكثر",
+      "animeCount": "{count, plural, one {أنمي واحد} two {أنميان مختلفان} few {# أنميات مختلفة} other {# أنمي مختلف}}",
+      "episodes": "{count, plural, one {حلقة واحدة} two {حلقتان} few {# حلقات} other {# حلقة}}",
       "studios": "{count, plural, one {<top>الاستوديو</top> الذي} other {<top>الاستوديوهات</top> التي}} صنعت عامك",
       "sources": "من أين جاءت <top>أنمياتك</top>",
-      "season": "لم تستطع مغادرة <season>{seasonName, select, WINTER {شتاء} SPRING {ربيع} SUMMER {صيف} other {خريف}} {year}</season>",
-      "seasonShare": "نال <share>{shareValue, number, percent}</share> من وقت مشاهدتك للأنمي",
       "sourceNames": {
         "ORIGINAL": "عمل أصلي",
         "MANGA": "مانغا",
@@ -638,7 +662,12 @@
         "COMIC": "قصص مصورة",
         "MULTIMEDIA_PROJECT": "مشروع وسائط متعددة",
         "PICTURE_BOOK": "كتاب مصور"
-      }
+      },
+      "mostlyLive": "شاهدت الأنمي <highlight>أثناء عرضه</highlight>",
+      "mostlyCatchUp": "كنت في الغالب <highlight>تلحق</highlight> بما فاتك من الأنمي",
+      "live": "خلال موسم العرض",
+      "catchUp": "لاحقًا",
+      "liveCount": "{count, plural, zero {# أنمي مباشرة} one {أنمي واحد مباشرة} two {عملان مباشرة} few {# أعمال مباشرة} many {# عملًا مباشرة} other {# عمل مباشرة}}"
     },
     "Welcome": {
       "welcome": "مرحبًا بك في <rewind>{hasServerName, select, true {Rewind {serverName}} other {Rewind}}</rewind> الخاص بك، <user>{userValue}!</user>",
@@ -961,6 +990,10 @@
         "moviesShowsAudio": "من <movies>أفلامك</movies> المفضلة إلى أكثر <shows>المسلسلات</shows> إمتاعًا و<tracks>المقاطع</tracks> التي لا تُنسى، كانت رحلة لا تُنسى.",
         "none": "كانت رحلة لا تُنسى."
       }
+    },
+    "Trendsetter": {
+      "count": "على {serverName} بدأت <count>{countValue, plural, zero {# مسلسل} one {مسلسلًا واحدًا} two {مسلسلين} few {# مسلسلات} many {# مسلسلًا} other {# مسلسل}}</count> <first>قبل الجميع</first>",
+      "followers": "{count, plural, zero {# شخص تبعك} one {تبعك شخص واحد} two {تبعك شخصان} few {تبعك # أشخاص} many {تبعك # شخصًا} other {تبعك # شخص}}"
     }
   },
   "MediaItem": {

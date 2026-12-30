@@ -319,6 +319,10 @@
         "studios": "Студії",
         "source_material": "Першоджерело",
         "airing_season": "Сезон показу",
+        "anime_tags": "Найпопулярніші теги аніме",
+        "anime_protagonists": "Головні герої аніме",
+        "anime_low": "Найменш відоме аніме з найнижчою оцінкою",
+        "anime_high": "Найпопулярніше аніме з найвищою оцінкою",
         "audio": "Музика",
         "audio_top": "Улюблені виконавці",
         "comfort_watch": "До чого ви поверталися",
@@ -340,7 +344,9 @@
         "platform": "Основна платформа",
         "languages": "Мови аудіо та субтитрів",
         "personality": "Ваш глядацький тип",
-        "summary": "Підсумок"
+        "summary": "Підсумок",
+        "trendsetter": "Першовідкривач",
+        "simulcast": "Симулкаст чи надолуження"
       },
       "excludedGenres": "Виключені жанри",
       "excludedGenresDescription": "Не враховуються в рейтингах жанрів і збігу смаків. Розділяйте комами й пишіть так, як їх показує Rewind",
@@ -349,7 +355,7 @@
       "themeMusic": "Музичні теми",
       "themeMusicDescription": "Відтворює музику з улюблених творів глядача",
       "anilist": "Історії про аніме",
-      "anilistDescription": "Студії, першоджерело та сезон показу з AniList. Надсилає AniList ідентифікатори переглянутих аніме та завантажує список Fribb з GitHub",
+      "anilistDescription": "Студії, першоджерело, сезон показу, теги й оцінки з AniList. Надсилає AniList ідентифікатори переглянутих аніме та завантажує список Fribb з GitHub. Постери та портрети персонажів браузер глядача завантажує з AniList",
       "musicTrack": "Фоновий трек",
       "musicTrackDescription": "До {size}",
       "musicFileDetails": "{format} · {size}",
@@ -618,10 +624,28 @@
       "averageUser": "У середньому на користувача"
     },
     "Anime": {
+      "topTags": "Ваші <tag>8 тегів</tag> року",
+      "protagonists": "Хто <lead>вів історії</lead>, які ти дивився?",
+      "maleProtagonist": "Головний герой",
+      "femaleProtagonist": "Головна героїня",
+      "lowStoryTitle": "Ваше аніме <highlight>з найменшою популярністю та найнижчою оцінкою</highlight>",
+      "highStoryTitle": "Ваше аніме <highlight>з найбільшою популярністю та найвищою оцінкою</highlight>",
+      "mixedStoryTitle": "<highlight>Ваші аніме-улюбленці</highlight>",
+      "hiddenLabel": "Найменш відоме",
+      "hiddenValue": "Лише {value, number} людей мають його у своєму AniList, а ваш час із ним: {time}",
+      "worstLabel": "З найнижчою оцінкою",
+      "worstValue": "Оцінка {value}/100 на AniList, а ви все одно дивилися: {time}",
+      "popularLabel": "Найпопулярніше",
+      "popularValue": "{value, number} людей мають його у своєму AniList, а ваш час із ним: {time}",
+      "bestLabel": "З найвищою оцінкою",
+      "bestValue": "Оцінка {value}/100 на AniList, а ваш час із ним: {time}",
+      "voiceOf": "Озвучує: {name}",
+      "seasonLabel": "{seasonName, select, WINTER {Зима} SPRING {Весна} SUMMER {Літо} other {Осінь}}",
+      "topSeason": "<season>Аніме-сезони</season> {year} року, які ви дивилися найбільше",
+      "animeCount": "{count, plural, one {# аніме} few {# різні аніме} other {# різних аніме}}",
+      "episodes": "{count, plural, one {# серія} few {# серії} other {# серій}}",
       "studios": "{count, plural, one {<top>Студія</top>} few {<top># студії</top>} other {<top># студій</top>}} за вашим роком",
       "sources": "Звідки взялися <top>ваші аніме</top>",
-      "season": "Вас не відпускав сезон <season>{seasonName, select, WINTER {зима} SPRING {весна} SUMMER {літо} other {осінь}} {year}</season>",
-      "seasonShare": "На нього припало <share>{shareValue, number, percent}</share> вашого часу з аніме",
       "sourceNames": {
         "ORIGINAL": "Оригінальний твір",
         "MANGA": "Манґа",
@@ -638,7 +662,12 @@
         "COMIC": "Комікс",
         "MULTIMEDIA_PROJECT": "Мультимедійний проєкт",
         "PICTURE_BOOK": "Книжка з картинками"
-      }
+      },
+      "mostlyLive": "Ви дивилися аніме <highlight>під час виходу</highlight>",
+      "mostlyCatchUp": "Ви переважно <highlight>надолужували</highlight> аніме",
+      "live": "У сезон показу",
+      "catchUp": "Пізніше",
+      "liveCount": "{count, plural, one {# аніме під час виходу} few {# аніме під час виходу} many {# аніме під час виходу} other {# аніме під час виходу}}"
     },
     "Welcome": {
       "welcome": "<user>{userValue}!</user> Вітаємо у вашому <rewind>{hasServerName, select, true {Rewind на {serverName}} other {Rewind}}</rewind>",
@@ -961,6 +990,10 @@
         "moviesShowsAudio": "Улюблені <movies>фільми</movies>, захопливі <shows>серіали</shows> й незабутні <tracks>треки</tracks> — є що згадати.",
         "none": "Ця подорож точно запам’ятається."
       }
+    },
+    "Trendsetter": {
+      "count": "На {serverName} ви почали <count>{countValue, plural, one {# серіал} few {# серіали} many {# серіалів} other {# серіалу}}</count> <first>раніше за всіх</first>",
+      "followers": "{count, plural, one {# людина пішла за вами} few {# людини пішли за вами} many {# людей пішли за вами} other {# людини пішли за вами}}"
     }
   },
   "MediaItem": {

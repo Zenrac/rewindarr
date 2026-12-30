@@ -163,7 +163,13 @@ function ListItem({
         <div className='flex w-8 justify-center max-sm:hidden'>
           <div className='skeleton h-6 w-4' />
         </div>
-        <div className='skeleton poster max-sm:w-12' />
+        <div
+          className={clsx(
+            'skeleton poster',
+            isUsers && 'aspect-square size-10 sm:size-12',
+            !isUsers && 'max-sm:w-12',
+          )}
+        />
       </div>
       <div className='@container min-w-0 flex-1 max-sm:contents'>
         <div className='flex flex-col gap-2 max-sm:contents @md:flex-row @md:items-start @md:gap-4'>

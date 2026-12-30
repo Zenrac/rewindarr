@@ -319,6 +319,10 @@
         "studios": "Studi",
         "source_material": "Opera di origine",
         "airing_season": "Stagione di uscita",
+        "anime_tags": "Tag anime principali",
+        "anime_protagonists": "Protagonisti degli anime",
+        "anime_low": "Anime meno conosciuti e con il punteggio più basso",
+        "anime_high": "Anime più popolari e con il punteggio più alto",
         "audio": "Musica",
         "audio_top": "Top degli artisti",
         "comfort_watch": "Titolo del cuore",
@@ -340,7 +344,9 @@
         "platform": "Piattaforma principale",
         "languages": "Lingue audio e sottotitoli",
         "personality": "Profilo da spettatore",
-        "summary": "Riepilogo"
+        "summary": "Riepilogo",
+        "trendsetter": "Apripista",
+        "simulcast": "Simulcast o recupero"
       },
       "excludedGenres": "Generi esclusi",
       "excludedGenresDescription": "Non compaiono nelle classifiche dei generi né nell'affinità di gusti. Separali con virgole, scritti come li mostra Rewind",
@@ -349,7 +355,7 @@
       "themeMusic": "Sigle",
       "themeMusicDescription": "Riproduce la musica dei preferiti dello spettatore",
       "anilist": "Storie anime",
-      "anilistDescription": "Studi, opera di origine e stagione di uscita da AniList. Invia ad AniList gli ID degli anime guardati e scarica la lista di Fribb da GitHub",
+      "anilistDescription": "Studi, opera di origine, stagione di uscita, tag e punteggi da AniList. Invia ad AniList gli ID degli anime guardati e scarica la lista di Fribb da GitHub. Il browser di chi guarda carica locandine e ritratti dei personaggi da AniList",
       "musicTrack": "Musica di sottofondo",
       "musicTrackDescription": "Fino a {size}",
       "musicFileDetails": "{format} · {size}",
@@ -618,10 +624,28 @@
       "averageUser": "Utente medio"
     },
     "Anime": {
+      "topTags": "I tuoi <tag>8 tag</tag> dell’anno",
+      "protagonists": "Chi <lead>ha guidato le storie</lead> che hai visto?",
+      "maleProtagonist": "Protagonista maschile",
+      "femaleProtagonist": "Protagonista femminile",
+      "lowStoryTitle": "I tuoi anime <highlight>meno conosciuti e con il punteggio più basso</highlight>",
+      "highStoryTitle": "I tuoi anime <highlight>più popolari e con il punteggio più alto</highlight>",
+      "mixedStoryTitle": "I tuoi <highlight>anime di spicco</highlight>",
+      "hiddenLabel": "Meno conosciuto",
+      "hiddenValue": "Solo {value, number} persone lo hanno sul loro AniList, ma tu gli hai dedicato {time}",
+      "worstLabel": "Punteggio più basso",
+      "worstValue": "Voto {value}/100 su AniList, e l'hai guardato comunque per {time}",
+      "popularLabel": "Più popolare",
+      "popularValue": "{value, number} persone lo hanno sul loro AniList, e tu gli hai dedicato {time}",
+      "bestLabel": "Punteggio più alto",
+      "bestValue": "Voto {value}/100 su AniList, e gli hai dedicato {time}",
+      "voiceOf": "Voce di {name}",
+      "seasonLabel": "{seasonName, select, WINTER {Inverno} SPRING {Primavera} SUMMER {Estate} other {Autunno}}",
+      "topSeason": "Le <season>stagioni anime</season> del {year} che hai guardato di più",
+      "animeCount": "{count, plural, one {# anime} other {# anime diversi}}",
+      "episodes": "{count, plural, one {# episodio} other {# episodi}}",
       "studios": "{count, plural, one {Lo <top>studio</top>} other {I <top># studi</top>}} dietro il tuo anno",
       "sources": "Da dove arrivano <top>i tuoi anime</top>",
-      "season": "Non riuscivi a lasciare <season>{seasonName, select, WINTER {l’inverno} SPRING {la primavera} SUMMER {l’estate} other {l’autunno}} {year}</season>",
-      "seasonShare": "Si è presa il <share>{shareValue, number, percent}</share> del tuo tempo con gli anime",
       "sourceNames": {
         "ORIGINAL": "Opera originale",
         "MANGA": "Manga",
@@ -638,7 +662,12 @@
         "COMIC": "Fumetto",
         "MULTIMEDIA_PROJECT": "Progetto multimediale",
         "PICTURE_BOOK": "Libro illustrato"
-      }
+      },
+      "mostlyLive": "Hai guardato gli anime <highlight>mentre uscivano</highlight>",
+      "mostlyCatchUp": "Hai soprattutto <highlight>recuperato</highlight> anime",
+      "live": "Durante la stagione di uscita",
+      "catchUp": "Recuperati dopo",
+      "liveCount": "{count, plural, one {# anime seguito in simulcast} other {# anime seguiti in simulcast}}"
     },
     "Welcome": {
       "welcome": "Ti diamo il benvenuto nel tuo <rewind>{hasServerName, select, true {{serverName} Rewind} other {Rewind}}</rewind>, <user>{userValue}!</user>",
@@ -961,6 +990,10 @@
         "moviesShowsAudio": "Dai tuoi <movies>film</movies> preferiti alle <shows>serie</shows> più divertenti e ai <tracks>brani</tracks> più memorabili, è stato un viaggio da ricordare.",
         "none": "È stato un viaggio da ricordare."
       }
+    },
+    "Trendsetter": {
+      "count": "Su {serverName} hai iniziato <count>{countValue, plural, one {# serie} other {# serie}}</count> <first>prima di tutti</first>",
+      "followers": "{count, plural, one {# persona ti ha seguito} other {# persone ti hanno seguito}}"
     }
   },
   "MediaItem": {

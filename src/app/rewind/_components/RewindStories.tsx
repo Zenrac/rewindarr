@@ -8,12 +8,20 @@ import {
   UserRewind,
 } from '@/types/rewind'
 import { PublicSettings } from '@/types/settings'
+import {
+  type AnimePickCategory,
+  type AnimePickSide,
+  getAnimePickGroups,
+} from '@/utils/animePicks'
 import { RewindStoryId } from '@/utils/constants'
 import { hasRewindPlays } from '@/utils/helpers'
 import { FC } from 'react'
 import Snow from './Snow'
 import Stories, { Story } from './Stories'
 import StoryAiringSeason from './Stories/AiringSeason'
+import { StoryAnimeHigh, StoryAnimeLow } from './Stories/AnimePick'
+import StoryAnimeProtagonists from './Stories/AnimeProtagonists'
+import StoryAnimeTags from './Stories/AnimeTags'
 import StoryAudio from './Stories/Audio'
 import StoryAudioTop from './Stories/AudioTop'
 import StoryBiggestDay from './Stories/BiggestDay'
@@ -43,12 +51,14 @@ import StoryShows from './Stories/Shows'
 import StoryShowsActors from './Stories/ShowsActors'
 import StoryShowsGenres from './Stories/ShowsGenres'
 import StoryShowsTop from './Stories/ShowsTop'
+import StorySimulcast from './Stories/Simulcast'
 import StorySourceMaterial from './Stories/SourceMaterial'
 import StoryStudios from './Stories/Studios'
 import StorySummary from './Stories/Summary'
 import StoryTasteMatch from './Stories/TasteMatch'
 import StoryTimeTravel from './Stories/TimeTravel'
 import StoryTotal from './Stories/Total'
+import StoryTrendsetter from './Stories/Trendsetter'
 import StoryUsersTop from './Stories/UsersTop'
 import StoryWelcome from './Stories/Welcome'
 import StoryYearOverYear from './Stories/YearOverYear'
@@ -88,6 +98,7 @@ export type RewindThemes = {
   // The top artists' most played tracks, in their order
   artistTracks: string[][]
   monthlyGemThemes: string[][]
+  animePickThemes: Record<AnimePickCategory, string[]>
 }
 
 // What the stories after the total show, which takes the longest to read
@@ -161,6 +172,11 @@ function getStories(
   settings: PublicSettings,
   track: string | null,
 ): Story[] {
+  const animePickGroups = getAnimePickGroups(userRewind.anime, {
+    low: !settings.rewind.hiddenStories.includes('anime_low'),
+    high: !settings.rewind.hiddenStories.includes('anime_high'),
+  })
+
   function createStory(
     id: RewindStoryId | 'goodbye',
     Component: FC<StoryComponent>,
@@ -180,6 +196,16 @@ function getStories(
   // The track also stands in for a title without a theme song
   function withTrack(themes: string[] = []): string[] {
     return track ? [...themes, track] : themes
+  }
+
+  function getAnimePickMusic(side: AnimePickSide): StepMusic[] {
+    return animePickGroups[side].map((group, index) => {
+      const themes = group.metrics
+        .map(({ category }) => music.animePickThemes[category])
+        .find((theme) => theme.length)
+
+      return { step: index + 1, music: withTrack(themes) }
+    })
   }
 
   // A title's theme song, or an artist's track, only plays once the story
@@ -236,6 +262,10 @@ function getStories(
             withTrack(music.monthlyGemThemes[i]),
           ),
         )
+      case 'anime_low':
+        return getAnimePickMusic('low')
+      case 'anime_high':
+        return getAnimePickMusic('high')
       default:
         return (STORY_TITLES[id as RewindStoryId] ?? []).map((slot) => ({
           step: TITLE_STEPS[slot],
@@ -299,8 +329,23 @@ function getStories(
     ...(userRewind.anime?.sources.length
       ? [createStory('source_material', StorySourceMaterial)]
       : []),
-    ...(userRewind.anime?.season
+    ...(userRewind.anime?.seasons.length
       ? [createStory('airing_season', StoryAiringSeason)]
+      : []),
+    ...(userRewind.anime?.simulcast
+      ? [createStory('simulcast', StorySimulcast)]
+      : []),
+    ...(userRewind.anime?.tags.length
+      ? [createStory('anime_tags', StoryAnimeTags)]
+      : []),
+    ...(userRewind.anime?.protagonists
+      ? [createStory('anime_protagonists', StoryAnimeProtagonists)]
+      : []),
+    ...(animePickGroups.low.length
+      ? [createStory('anime_low', StoryAnimeLow)]
+      : []),
+    ...(animePickGroups.high.length
+      ? [createStory('anime_high', StoryAnimeHigh)]
       : []),
     ...(userRewind.duration.user && hasAudioLibraries && userRewind.audio.top[0]
       ? [createStory('audio', StoryAudio)]
@@ -341,6 +386,9 @@ function getStories(
       ? [createStory('only_you', StoryOnlyYou)]
       : []),
     // The other users and the server come after the viewer's own stories
+    ...(userRewind.trendsetter && hasShowLibraries
+      ? [createStory('trendsetter', StoryTrendsetter)]
+      : []),
     ...(userRewind.usersTop && userRewind.usersTop.length > 1
       ? [createStory('users_top', StoryUsersTop)]
       : []),

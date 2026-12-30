@@ -201,6 +201,8 @@ export type TopPerson = {
   together: string[]
   // TMDB's portrait, null when it has none
   image: string | null
+  // The anime characters they voice, the most watched first
+  characters?: { name: string; image: string }[]
 }
 
 // Shows have a director per episode, so only movies rank directors.

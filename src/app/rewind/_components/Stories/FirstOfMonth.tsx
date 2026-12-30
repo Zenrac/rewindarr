@@ -11,6 +11,7 @@ import { countdownRow } from '@/utils/motion'
 import clsx from 'clsx'
 import { AnimatePresence, motion } from 'motion/react'
 import { useLocale, useTranslations } from 'next-intl'
+import FitList from '../FitList'
 import RewindStat from '../RewindStat'
 import useCountdown from '../useCountdown'
 
@@ -126,16 +127,16 @@ function MonthRow({ entry, i, month, isPlaceholder, ...linkProps }: RowProps) {
           </span>
         </p>
         {entry.others.length > 0 && (
-          <ul className='mt-1.5 flex items-center gap-1.5'>
+          <FitList
+            className='mt-1.5 flex w-full items-center gap-1.5 overflow-hidden'
+            extra={entry.moreCount}
+          >
             {entry.others.map((other, index) => (
               <li key={other.title + index}>
                 <Poster {...other} {...linkProps} isSmall />
               </li>
             ))}
-            {entry.moreCount > 0 && (
-              <li className='text-xs text-neutral-400'>+{entry.moreCount}</li>
-            )}
-          </ul>
+          </FitList>
         )}
       </div>
     </motion.li>

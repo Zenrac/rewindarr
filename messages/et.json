@@ -319,6 +319,10 @@
         "studios": "Stuudiod",
         "source_material": "Algallikas",
         "airing_season": "Eetrihooaeg",
+        "anime_tags": "Anime tippsildid",
+        "anime_protagonists": "Anime peategelased",
+        "anime_low": "Vähemtuntud ja madalaima hindega anime",
+        "anime_high": "Tuntuim ja kõrgeima hindega anime",
         "audio": "Muusika",
         "audio_top": "Lemmikartistid",
         "comfort_watch": "Korduvalt vaadatud lemmik",
@@ -340,7 +344,9 @@
         "platform": "Peamine platvorm",
         "languages": "Heli- ja subtiitrikeeled",
         "personality": "Vaatajatüüp",
-        "summary": "Kokkuvõte"
+        "summary": "Kokkuvõte",
+        "trendsetter": "Teerajaja",
+        "simulcast": "Simulcast või järelevaatamine"
       },
       "excludedGenres": "Välistatud žanrid",
       "excludedGenresDescription": "Jäetakse žanrite edetabelitest ja maitsekaaslase leidmisest välja. Eralda komadega ja kirjuta nii, nagu Rewind neid näitab",
@@ -349,7 +355,7 @@
       "themeMusic": "Tunnusmeloodiad",
       "themeMusicDescription": "Mängib muusikat vaataja lemmikutest",
       "anilist": "Anime lood",
-      "anilistDescription": "Stuudiod, algallikas ja eetrihooaeg AniListist. Saadab AniListile vaadatud animede ID-d ja laadib GitHubist alla Fribbi animeloendi",
+      "anilistDescription": "Stuudiod, algallikas, eetrihooaeg, sildid ja hinnangud AniListist. Saadab AniListile vaadatud animede ID-d ja laadib GitHubist alla Fribbi animeloendi. Plakatid ja tegelaste portreed laadib vaataja brauser otse AniListist",
       "musicTrack": "Taustamuusika",
       "musicTrackDescription": "Kuni {size}",
       "musicFileDetails": "{format} · {size}",
@@ -618,10 +624,28 @@
       "averageUser": "Keskmine kasutaja"
     },
     "Anime": {
+      "topTags": "Sinu aasta <tag>8 silti</tag>",
+      "protagonists": "Kes <lead>juhtisid lugusid</lead>, mida vaatasid?",
+      "maleProtagonist": "Meespeategelane",
+      "femaleProtagonist": "Naispeategelane",
+      "lowStoryTitle": "Sinu <highlight>vähemtuntud ja madalaima hindega</highlight> anime",
+      "highStoryTitle": "Sinu <highlight>tuntuim ja kõrgeima hindega</highlight> anime",
+      "mixedStoryTitle": "Sinu <highlight>anime tipphetked</highlight>",
+      "hiddenLabel": "Kõige vähemtuntud",
+      "hiddenValue": "Ainult {value, number} inimesel on see AniListis, aga sina vaatasid seda {time}",
+      "worstLabel": "Madalaima hindega",
+      "worstValue": "AniListi hinne {value}/100, aga sina vaatasid seda ikkagi {time}",
+      "popularLabel": "Kõige tuntum",
+      "popularValue": "{value, number} inimesel on see AniListis ja sina vaatasid seda {time}",
+      "bestLabel": "Kõrgeima hindega",
+      "bestValue": "AniListi hinne {value}/100 ja sina vaatasid seda {time}",
+      "voiceOf": "{name} hääl",
+      "seasonLabel": "{seasonName, select, WINTER {Talv} SPRING {Kevad} SUMMER {Suvi} other {Sügis}}",
+      "topSeason": "{year}. aasta <season>animehooajad</season>, mida vaatasid kõige rohkem",
+      "animeCount": "{count, plural, one {# anime} other {# erinevat animet}}",
+      "episodes": "{count, plural, one {# osa} other {# osa}}",
       "studios": "{count, plural, one {<top>Stuudio</top>} other {<top># stuudiot</top>}} sinu aasta taga",
       "sources": "Kust <top>sinu animed</top> pärit on",
-      "season": "Sa ei saanud lahti hooajast <season>{seasonName, select, WINTER {talv} SPRING {kevad} SUMMER {suvi} other {sügis}} {year}</season>",
-      "seasonShare": "See sai <share>{shareValue, number, percent}</share> sinu animeajast",
       "sourceNames": {
         "ORIGINAL": "Originaalteos",
         "MANGA": "Manga",
@@ -638,7 +662,12 @@
         "COMIC": "Koomiks",
         "MULTIMEDIA_PROJECT": "Multimeediaprojekt",
         "PICTURE_BOOK": "Pildiraamat"
-      }
+      },
+      "mostlyLive": "Sa vaatasid animesid <highlight>eetri ajal</highlight>",
+      "mostlyCatchUp": "Sa peamiselt <highlight>vaatasid animesid järele</highlight>",
+      "live": "Eetrihooajal",
+      "catchUp": "Hiljem järele vaadatud",
+      "liveCount": "{count, plural, one {# anime otse jälgitud} other {# animet otse jälgitud}}"
     },
     "Welcome": {
       "welcome": "Tere tulemast oma <rewind>{hasServerName, select, true {{serverName} Rewind'i} other {Rewind'i}}</rewind>, <user>{userValue}!</user>",
@@ -961,6 +990,10 @@
         "moviesShowsAudio": "Sinu lemmikutest <movies>filmidest</movies> kõige huvitavamate <shows>seriaalideni</shows> ja meeldejäävate <tracks>lugudeni</tracks>, see on olnud meeldejääv teekond.",
         "none": "See on olnud meeldejääv teekond."
       }
+    },
+    "Trendsetter": {
+      "count": "Serveris {serverName} alustasid sa <count>{countValue, plural, one {# sarja} other {# sarja}}</count> <first>enne kõiki teisi</first>",
+      "followers": "{count, plural, one {# inimene järgnes sulle} other {# inimest järgnes sulle}}"
     }
   },
   "MediaItem": {

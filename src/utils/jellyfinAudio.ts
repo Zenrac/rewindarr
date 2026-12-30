@@ -1,5 +1,4 @@
 import { Settings } from '@/types/settings'
-import { randomInt } from 'crypto'
 import {
   isGatewayError,
   isHostDown,
@@ -57,6 +56,8 @@ export function canStreamFromJellyfin({ connection }: Settings): boolean {
 export function getJellyfinThemeUrl(
   settings: Settings,
   ratingKey: string | number | null | undefined,
+  // Picks among the item's themes: the same one gives the same theme
+  variant: number,
 ): string | null {
   const key = ratingKey ? normalizeJellyfinId(String(ratingKey)) : ''
 
@@ -70,7 +71,7 @@ export function getJellyfinThemeUrl(
 
   const signature = signAudio('theme', key).toString('base64url')
 
-  return `${PLEX_THEME_URL}?key=${key}&sig=${signature}&v=${randomInt(1_000_000)}`
+  return `${PLEX_THEME_URL}?key=${key}&sig=${signature}&v=${variant}`
 }
 
 // A redirect isn't followed, as the key would go with it

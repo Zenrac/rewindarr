@@ -133,15 +133,17 @@ function loadSettings(key: string): Settings {
   }
 
   const savedSettings = saved as Partial<Settings>
-  const settings = hideLibrariesStory(
-    renameTracearrShowsLibrary(
-      dropSortFilterSetting(
-        dropMdblistApiKey(
-          migrateRatingStatistic(
-            mergeWithDefaults(
-              completeHistorySettings(
-                addRewindPeriod(
-                  moveItemStatistics(renameOverseerrSettings(savedSettings)),
+  const settings = removeFinishedShowsStory(
+    hideLibrariesStory(
+      renameTracearrShowsLibrary(
+        dropSortFilterSetting(
+          dropMdblistApiKey(
+            migrateRatingStatistic(
+              mergeWithDefaults(
+                completeHistorySettings(
+                  addRewindPeriod(
+                    moveItemStatistics(renameOverseerrSettings(savedSettings)),
+                  ),
                 ),
               ),
             ),
@@ -384,6 +386,18 @@ function hideLibrariesStory(settings: Settings): Settings {
   }
 
   delete rewind.isLibrariesSizeAndCountActive
+
+  return settings
+}
+
+function removeFinishedShowsStory(settings: Settings): Settings {
+  const hiddenStories = settings.rewind.hiddenStories as string[]
+
+  for (let index = hiddenStories.length - 1; index >= 0; index--) {
+    if (hiddenStories[index] === 'finished_shows') {
+      hiddenStories.splice(index, 1)
+    }
+  }
 
   return settings
 }

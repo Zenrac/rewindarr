@@ -113,7 +113,13 @@ export default function MediaItem({
       ? getSeerrPageUrl(data, type, seerrUrl)
       : null
   const poster = (
-    <div className='poster max-sm:w-12'>
+    <div
+      className={clsx(
+        'poster',
+        !isUsers && 'max-sm:w-12',
+        isUsers && 'aspect-square size-10 sm:size-12',
+      )}
+    >
       {!isUsers ? (
         <PosterImage
           srcs={[posterSrc, data.fallback_poster]}
@@ -129,7 +135,7 @@ export default function MediaItem({
         <Avatar
           src={data.user_thumb}
           name={data.friendly_name}
-          sizes='10rem'
+          sizes='3rem'
           preload={i < DASHBOARD_PAGE_SIZE}
         />
       )}

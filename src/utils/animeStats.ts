@@ -2,8 +2,8 @@
 // comes from Jellyfin, and from the anime list for a title Jellyfin has none
 // for.
 import { AnimeMedia, AnimeShare, AnimeStats } from '@/types/anime'
-import { HistoryPlay } from '@/types/statsSource'
-import { chunk, maxBy, orderBy, sumBy, uniq } from 'lodash'
+import { HistoryPlay, TopPeople } from '@/types/statsSource'
+import { chunk, groupBy, maxBy, minBy, orderBy, sumBy, uniq } from 'lodash'
 import { getAnimeMedia } from './anilist'
 import {
   AnimeIds,
@@ -17,8 +17,10 @@ import getSettings from './getSettings'
 import { isTracearrSource } from './helpers'
 import { canStreamFromJellyfin, fetchJellyfin } from './jellyfinAudio'
 import { normalizeJellyfinId } from './mediaServer'
-import { getRatingKey, groupPlays } from './playStats'
+import { getRatingKey, groupPlays, isCountedPlay } from './playStats'
+import { toDateKey } from './timeZone'
 import { LOOKUP_CONCURRENCY, mapWithLimit } from './topPeople'
+import { addVoiceRoles } from './voiceRoles'
 
 type Title = {
   type: 'movie' | 'show'
@@ -30,22 +32,51 @@ type Title = {
   mediaId: string | null
   anilistId: number | null
   ids: AnimeIds
+  isInLibrary?: boolean
 }
 
 // A title's time on one AniList entry, in milliseconds
 type Watched = {
   anilistId: number
+  mediaType: 'movie' | 'show'
+  ids: AnimeIds
+  ratingKey: string | null
   name: string
   duration: number
+  plays: number
+  // The episodes played, none for a movie
+  episodes: string[]
+  itemId?: string | null
+  // When a show's episodes were played
+  dates?: { at: number; duration: number; episode: string }[]
 }
 
 const TOP = 5
-const SEASON_TITLES = 3
+const TAG_TOP = 8
+// An anime only tried for a few minutes doesn't count
+const MIN_PICK_MS = 15 * 60 * 1000
+const CHARACTERS_WAIT_MS = 2000
 const BATCH_SIZE = 50
-// Under this share of the time found on AniList, the numbers would say little
-// about the user
-const MIN_COVERAGE = 0.5
-const ANIME_STORIES = ['studios', 'source_material', 'airing_season'] as const
+// Under this much anime, the numbers would say little about the user
+const MIN_ANIME_MS = 10 * 60 * 60 * 1000
+// How long after its last episode a season still counts as watched live
+const SIMULCAST_GRACE_MS = 14 * 24 * 60 * 60 * 1000
+// Longer runs are caught up with, however they're dated
+const MAX_SIMULCAST_MONTHS = 7
+const PROTAGONIST_TAGS = new Map<string, 'male' | 'female'>([
+  ['male protagonist', 'male'],
+  ['female protagonist', 'female'],
+])
+const ANIME_STORIES = [
+  'studios',
+  'source_material',
+  'airing_season',
+  'simulcast',
+  'anime_tags',
+  'anime_protagonists',
+  'anime_low',
+  'anime_high',
+] as const
 
 function toTitle(plays: HistoryPlay[]): Title {
   const newestFirst = orderBy(plays, 'startedAt', 'desc')
@@ -119,6 +150,7 @@ async function readJellyfinIds(titles: Title[]): Promise<Title[] | null> {
         tmdb: Number(readProviderId(providerIds, 'tmdb')) || null,
         imdb: readProviderId(providerIds, 'imdb') ?? null,
       }
+      title.isInLibrary = true
       found.add(title)
     }
   }
@@ -163,7 +195,15 @@ function toWatched(titles: Title[], list: AnimeList | null): Watched[] {
     const anilistId =
       title.anilistId ??
       (list ? findAnilistId(list, title.type, title.ids) : null)
-    const durations = new Map<number | null, number>()
+    const entries = new Map<
+      number | null,
+      {
+        duration: number
+        plays: number
+        episodes: Set<string>
+        dates: { at: number; duration: number; episode: string }[]
+      }
+    >()
 
     for (const play of title.plays) {
       const entry =
@@ -175,22 +215,55 @@ function toWatched(titles: Title[], list: AnimeList | null): Watched[] {
               play.episodeNumber,
             )
           : anilistId
+      const current = entries.get(entry) ?? {
+        duration: 0,
+        plays: 0,
+        episodes: new Set<string>(),
+        dates: [],
+      }
 
-      durations.set(entry, (durations.get(entry) ?? 0) + play.durationMs)
+      current.duration += play.durationMs
+      current.plays += 1
+
+      if (title.type === 'show') {
+        const episode =
+          play.episodeNumber == null
+            ? play.title
+            : `${play.seasonNumber}-${play.episodeNumber}`
+
+        current.dates.push({
+          at: new Date(play.startedAt).getTime(),
+          duration: play.durationMs,
+          episode,
+        })
+        current.episodes.add(episode)
+      }
+
+      entries.set(entry, current)
     }
 
-    return [...durations].map(([entry, duration]) => ({
-      // 0 for a title not found, whose time still counts against the coverage
-      anilistId: entry ?? 0,
-      name: title.name,
-      duration,
-    }))
+    return [...entries].map(
+      ([entry, { duration, plays, episodes, dates }]) => ({
+        // 0 for a title not found
+        anilistId: entry ?? 0,
+        mediaType: title.type,
+        ids: title.ids,
+        ratingKey: title.itemId,
+        name: title.name,
+        duration,
+        plays,
+        episodes: [...episodes],
+        dates,
+        itemId: title.isInLibrary ? title.itemId : null,
+      }),
+    )
   })
 }
 
 // Each name's share of the time on the entries that have any
 function rankShares(
   entries: { duration: number; names: string[] }[],
+  limit = TOP,
 ): AnimeShare[] {
   const named = entries.filter((entry) => entry.names.length)
   const total = sumBy(named, 'duration')
@@ -208,55 +281,238 @@ function rankShares(
         [(entry) => entry[1], (entry) => entry[0]],
         ['desc', 'asc'],
       )
-        .slice(0, TOP)
+        .slice(0, limit)
         .map(([name, duration]) => ({ name, share: duration / total }))
     : []
 }
 
-function getTopSeason(
+function getProtagonistShares(
   entries: (Watched & { media: AnimeMedia })[],
-): AnimeStats['season'] {
-  const dated = entries.filter(
-    (entry) => entry.media.season && entry.media.seasonYear,
-  )
-  const seasons = new Map<string, typeof dated>()
+): AnimeStats['protagonists'] {
+  const tagged = entries.flatMap(({ duration, media }) => {
+    const protagonists = [
+      ...new Set(
+        media.tags.flatMap((tag) => {
+          const protagonist = PROTAGONIST_TAGS.get(tag.trim().toLowerCase())
 
-  for (const entry of dated) {
-    const key = `${entry.media.seasonYear}|${entry.media.season}`
+          return protagonist ? [protagonist] : []
+        }),
+      ),
+    ]
 
-    seasons.set(key, [...(seasons.get(key) ?? []), entry])
-  }
+    return protagonists.length ? [{ duration, protagonists }] : []
+  })
 
-  const top = maxBy([...seasons.values()], (group) => sumBy(group, 'duration'))
-
-  if (!top) {
+  if (!tagged.length) {
     return null
   }
 
-  const { season, seasonYear } = top[0].media
+  const total = sumBy(tagged, 'duration')
+  const durations = { male: 0, female: 0 }
+
+  for (const { duration, protagonists } of tagged) {
+    const share = duration / protagonists.length
+
+    for (const protagonist of protagonists) {
+      durations[protagonist] += share
+    }
+  }
 
   return {
-    season: season!,
-    year: seasonYear!,
-    share: sumBy(top, 'duration') / sumBy(dated, 'duration'),
-    titles: uniq(
-      orderBy(top, 'duration', 'desc').map(({ name }) => name),
-    ).slice(0, SEASON_TITLES),
+    male: durations.male / total,
+    female: durations.female / total,
   }
+}
+
+// The year with the most watch time among the rewind's plays
+function getRewindYear(plays: HistoryPlay[], timeZone?: string): number {
+  const byYear = groupBy(plays, (play) =>
+    toDateKey(new Date(play.startedAt).getTime(), timeZone).slice(0, 4),
+  )
+
+  return Number(
+    maxBy(Object.keys(byYear), (y) => sumBy(byYear[y], 'durationMs')),
+  )
+}
+
+function rankSeasons(
+  entries: (Watched & { media: AnimeMedia })[],
+  year: number,
+): AnimeStats['seasons'] {
+  const dated = entries.filter(
+    (entry) => entry.media.season && entry.media.seasonYear === year,
+  )
+  const total = sumBy(dated, 'duration')
+  const groups = Object.values(groupBy(dated, ({ media }) => media.season!))
+
+  return orderBy(groups, (group) => sumBy(group, 'duration'), 'desc').map(
+    (group) => {
+      // One card per anime, even if the library has it twice
+      const titles = orderBy(
+        Object.values(groupBy(group, 'name')).map((same) => ({
+          name: same[0].name,
+          image: maxBy(same, 'duration')!.media.image,
+          itemId: same.find((entry) => entry.itemId)?.itemId,
+          duration: sumBy(same, 'duration'),
+          episodes: uniq(same.flatMap((entry) => entry.episodes)).length,
+        })),
+        'duration',
+        'desc',
+      )
+      const duration = sumBy(titles, 'duration')
+
+      return {
+        season: group[0].media.season!,
+        year,
+        share: duration / total,
+        count: titles.length,
+        duration,
+        episodes: sumBy(titles, 'episodes'),
+        titles,
+      }
+    },
+  )
+}
+
+// Whether the anime was watched as it aired or caught up with later, from the
+// time on shows with a broadcast season
+function getSimulcast(
+  entries: (Watched & { media: AnimeMedia })[],
+): AnimeStats['simulcast'] {
+  const seasonStartMonths = { WINTER: 0, SPRING: 3, SUMMER: 6, FALL: 9 }
+
+  let total = 0
+  let live = 0
+
+  const titles = new Map<
+    string,
+    {
+      name: string
+      image: string | null
+      itemId?: string | null
+      liveDuration: number
+      catchUpDuration: number
+      liveEpisodes: Set<string>
+      catchUpEpisodes: Set<string>
+    }
+  >()
+
+  let catchUp = 0
+
+  for (const { media, name, itemId, dates = [] } of entries) {
+    if (!media.season || !media.seasonYear) {
+      continue
+    }
+
+    const month = seasonStartMonths[media.season]
+    const start = Date.UTC(media.seasonYear, month, 1)
+    const end = Math.min(
+      media.endsAt ?? Infinity,
+      Date.UTC(media.seasonYear, month + MAX_SIMULCAST_MONTHS, 1),
+    )
+
+    for (const { at, duration, episode } of dates) {
+      total += duration
+
+      const isLive =
+        at >= start - SIMULCAST_GRACE_MS && at < end + SIMULCAST_GRACE_MS
+      const title = titles.get(name) ?? {
+        name,
+        image: media.image,
+        itemId,
+        liveDuration: 0,
+        catchUpDuration: 0,
+        liveEpisodes: new Set(),
+        catchUpEpisodes: new Set(),
+      }
+
+      // A few days early, for premieres before the season's first month
+      if (isLive) {
+        live += duration
+        title.liveDuration += duration
+        title.liveEpisodes.add(episode)
+      } else {
+        catchUp += duration
+        title.catchUpDuration += duration
+        title.catchUpEpisodes.add(episode)
+      }
+
+      title.image ??= media.image
+      title.itemId ??= itemId
+      titles.set(name, title)
+    }
+  }
+
+  const getTitles = (category: 'liveDuration' | 'catchUpDuration') =>
+    orderBy(
+      [...titles.values()].filter((title) => title[category] > 0),
+      category,
+      'desc',
+    ).map(({ name, image, itemId }) => ({ name, image, itemId }))
+  const groupedTitles = [...titles.values()]
+
+  return total
+    ? {
+        share: live / total,
+        liveDuration: live,
+        liveEpisodes: sumBy(groupedTitles, (title) => title.liveEpisodes.size),
+        catchUpDuration: catchUp,
+        catchUpEpisodes: sumBy(
+          groupedTitles,
+          (title) => title.catchUpEpisodes.size,
+        ),
+        liveTitles: getTitles('liveDuration'),
+        catchUpTitles: getTitles('catchUpDuration'),
+      }
+    : null
+}
+
+function pickExtreme(
+  entries: (Watched & { media: AnimeMedia })[],
+  field: 'popularity' | 'score',
+  highest: boolean,
+): AnimeStats['hidden'] {
+  const candidates = entries.filter(
+    (entry) => entry.duration >= MIN_PICK_MS && entry.media[field] !== null,
+  )
+  const extreme = highest
+    ? maxBy(candidates, (entry) => entry.media[field]!)
+    : minBy(candidates, (entry) => entry.media[field]!)
+
+  return extreme
+    ? {
+        anilistId: extreme.anilistId,
+        name: extreme.name,
+        image: extreme.media.image,
+        value: extreme.media[field]!,
+        mediaType: extreme.mediaType,
+        ratingKey: extreme.ratingKey,
+        ids: {
+          tmdb: extreme.ids.tmdb ?? null,
+          imdb: extreme.ids.imdb ?? null,
+          tvdb: extreme.ids.tvdb ?? null,
+        },
+        itemId: extreme.itemId,
+        duration: extreme.duration,
+        plays: extreme.plays,
+        item: null,
+      }
+    : null
 }
 
 export function summarizeAnime(
   watched: Watched[],
   media: Map<number, AnimeMedia | null>,
+  year: number,
+  minDuration = MIN_ANIME_MS,
 ): AnimeStats | null {
   const found = watched.flatMap((entry) => {
     const details = media.get(entry.anilistId)
 
     return details && entry.duration > 0 ? [{ ...entry, media: details }] : []
   })
-  const total = sumBy(watched, 'duration')
 
-  if (!total || sumBy(found, 'duration') / total < MIN_COVERAGE) {
+  if (!found.length || sumBy(found, 'duration') < minDuration) {
     return null
   }
 
@@ -273,13 +529,27 @@ export function summarizeAnime(
         names: media.source ? [media.source] : [],
       })),
     ),
-    season: getTopSeason(found),
+    seasons: rankSeasons(found, year),
+    tags: rankShares(
+      found.map((entry) => ({
+        ...entry,
+        names: entry.media.tags.filter(
+          (tag) => !PROTAGONIST_TAGS.has(tag.trim().toLowerCase()),
+        ),
+      })),
+      TAG_TOP,
+    ),
+    protagonists: getProtagonistShares(found),
+    simulcast: getSimulcast(found),
+    hidden: pickExtreme(found, 'popularity', false),
+    worst: pickExtreme(found, 'score', false),
+    mostPopular: pickExtreme(found, 'popularity', true),
+    bestRated: pickExtreme(found, 'score', true),
   }
 }
 
-async function readAnimeStats(
-  plays: HistoryPlay[],
-): Promise<AnimeStats | null> {
+// Each title's time on its AniList entries, null when Jellyfin couldn't be read
+async function readWatched(plays: HistoryPlay[]): Promise<Watched[] | null> {
   const titles = groupPlays(
     plays.filter(
       (play) => play.mediaType === 'movie' || play.mediaType === 'episode',
@@ -301,18 +571,101 @@ async function readAnimeStats(
 
   await readTracearrIds(missing)
 
-  const watched = toWatched(titles, list)
+  return toWatched(titles, list)
+}
+
+const watchedByPlays = new WeakMap<HistoryPlay[], Promise<Watched[] | null>>()
+
+function getWatched(plays: HistoryPlay[]): Promise<Watched[] | null> {
+  const watched = watchedByPlays.get(plays) ?? readWatched(plays)
+
+  watchedByPlays.set(plays, watched)
+
+  return watched
+}
+
+async function readAnimeStats(
+  plays: HistoryPlay[],
+  year: number | null,
+  minPlayPercent: number,
+  timeZone?: string,
+): Promise<AnimeStats | null> {
+  const countedPlays = plays.filter((play) =>
+    isCountedPlay(play, minPlayPercent),
+  )
+  const watched = await getWatched(countedPlays)
+
+  if (!watched) {
+    return null
+  }
+
   const media = await getAnimeMedia(
     uniq(watched.map((entry) => entry.anilistId).filter(Boolean)),
   )
 
-  return media && summarizeAnime(watched, media)
+  return (
+    media &&
+    summarizeAnime(
+      watched,
+      media,
+      year ?? getRewindYear(countedPlays, timeZone),
+    )
+  )
+}
+
+// The top actors with the character they voice, unchanged when turned off
+export async function addCharacters(
+  people: TopPeople,
+  plays: HistoryPlay[],
+): Promise<TopPeople> {
+  const settings = getSettings()
+
+  if (
+    !settings.rewind.isAnilistActive ||
+    !canStreamFromJellyfin(settings) ||
+    (!people.movieActors.length && !people.showActors.length) ||
+    (['shows_actors', 'movies_actors'] as const).every((story) =>
+      settings.rewind.hiddenStories.includes(story),
+    )
+  ) {
+    return people
+  }
+
+  try {
+    // Shared with the anime stats. The wait is only for the characters.
+    const countedPlays = plays.filter((play) =>
+      isCountedPlay(play, settings.general.minPlayPercent),
+    )
+    const watched = await getWatched(countedPlays)
+
+    if (!watched) {
+      return people
+    }
+
+    const roles = addVoiceRoles(people, watched)
+
+    let timer: ReturnType<typeof setTimeout> | undefined
+
+    const timeout = new Promise<TopPeople>((resolve) => {
+      timer = setTimeout(() => resolve(people), CHARACTERS_WAIT_MS)
+    })
+
+    return await Promise.race([roles, timeout]).finally(() =>
+      clearTimeout(timer),
+    )
+  } catch (error) {
+    console.error("[REWIND] - Couldn't get the characters!", error)
+
+    return people
+  }
 }
 
 // Null when turned off, without Jellyfin, or when too little is known. The
 // stories are left out then.
 export async function getAnimeStats(
   plays: HistoryPlay[],
+  year: number | null,
+  timeZone?: string,
 ): Promise<AnimeStats | null> {
   const settings = getSettings()
   const { isAnilistActive, hiddenStories } = settings.rewind
@@ -326,7 +679,12 @@ export async function getAnimeStats(
   }
 
   try {
-    return await readAnimeStats(plays)
+    return await readAnimeStats(
+      plays,
+      year,
+      settings.general.minPlayPercent,
+      timeZone,
+    )
   } catch (error) {
     console.error("[REWIND] - Couldn't get the anime stats!", error)
 

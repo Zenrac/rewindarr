@@ -270,6 +270,23 @@ describe('getSettings', () => {
     )
   })
 
+  it('removes the deleted finished shows story from saved settings', async () => {
+    const saved = {
+      ...DEFAULT_SETTINGS,
+      rewind: {
+        ...DEFAULT_SETTINGS.rewind,
+        hiddenStories: ['finished_shows'],
+      },
+    }
+
+    fs.writeFileSync(settingsPath, JSON.stringify(saved))
+
+    const { default: getSettings } = await loadModule()
+
+    expect(getSettings().rewind.hiddenStories).toEqual([])
+    expect(readSavedSettings().rewind.hiddenStories).toEqual([])
+  })
+
   it('turns the old rating statistic into one per rating provider', async () => {
     const { activeItemStatistics: _, ...general } = DEFAULT_SETTINGS.general
     // Saved before item statistics moved to general

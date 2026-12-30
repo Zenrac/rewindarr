@@ -1,5 +1,6 @@
 import HistoryReading from '@/components/HistoryReading'
 import { authOptions } from '@/lib/auth'
+import type { AnimePick } from '@/types/anime'
 import {
   RewindPeriod,
   RewindTotals,
@@ -10,7 +11,7 @@ import {
 import { SocialItem } from '@/types/rewindSocial'
 import { ItemRow, Library, TopPerson } from '@/types/statsSource'
 import { TitleCard } from '@/types/titleMoments'
-import { getAnimeStats } from '@/utils/animeStats'
+import { addCharacters, getAnimeStats } from '@/utils/animeStats'
 import { PLAY_LIBRARY_TYPES, TIME_ZONE_COOKIE_NAME } from '@/utils/constants'
 import {
   formatMonthYear,
@@ -42,6 +43,7 @@ import {
   getViewer,
 } from '@/utils/helpers'
 import { getJellyfinThemeUrl } from '@/utils/jellyfinAudio'
+import { normalizeJellyfinId } from '@/utils/mediaServer'
 import {
   PreviewItem,
   getPreviewUrl,
@@ -49,6 +51,7 @@ import {
   toSoundtrackItem,
   warmPreviews,
 } from '@/utils/musicPreview'
+import { getRatingKey } from '@/utils/playStats'
 import { getPlexThemeUrl, getPlexTrackUrl } from '@/utils/plexAudio'
 import { toPublicSettings } from '@/utils/publicSettings'
 import { getRewindMoments } from '@/utils/rewindMoments'
@@ -70,6 +73,7 @@ import {
 import { canOpenRewindShare, isRewindShareKey } from '@/utils/rewindShare'
 import { getTopPercent } from '@/utils/rewindTotal'
 import { getRewindUserName } from '@/utils/rewindUser'
+import { findTrendsetterShows } from '@/utils/showStories'
 import {
   getActiveUsers,
   getHistoryProgress,
@@ -82,6 +86,7 @@ import {
 import { toDateKey, toTimeZone } from '@/utils/timeZone'
 import { getTitleMoments, getTopHeadlines } from '@/utils/titleMoments'
 import { getYearOverYear } from '@/utils/yearOverYear'
+import { randomInt } from 'crypto'
 import { sumBy } from 'lodash'
 import { Metadata } from 'next'
 import { getServerSession } from 'next-auth'
@@ -436,48 +441,185 @@ async function getRewind(
     !filteredPlaybackAveragePlays
       ? filteredPlaybackAveragePlays
       : [...filteredPlaybackAveragePlays, ...plays]
-  const anime = await getAnimeStats(plays)
-  const titleMoments = await getTitleMoments(
-    plays,
-    allPlays,
-    until,
-    getTopHeadlines(topMediaItems, settings.rewind.hiddenStories, !!topTrack),
-  )
-  const yearOverYear = await getYearOverYear(allPlays, period, timeZone, {
-    shows: topMediaItems.shows[0],
-    movies: topMediaItems.movies[0],
-  })
-  const monthlyHighlights = await Promise.all(
-    (settings.rewind.hiddenStories.includes('first_of_month')
-      ? []
-      : getMonthlyPlaybackHighlights(plays, timeZone)
-          .sort((a, b) => b.totalDuration - a.totalDuration)
-          .slice(0, 5)
-    ).map(async ({ topPlay, otherPlays, ...entry }) => {
-      const getItem = (play: typeof topPlay) =>
-        getStatsSource(settings)
-          .getPlayItem(play)
-          .catch((error) => {
-            console.error(
-              '[REWIND] - Unable to look up a monthly highlight!',
-              error,
+  const readAnime = async () => {
+    const anime = await getAnimeStats(plays, period.year, timeZone)
+
+    if (anime) {
+      const itemRequests = new Map<string, Promise<ItemRow | null>>()
+      const source = getStatsSource(settings)
+      const getPickItem = (pick: AnimePick | null): Promise<ItemRow | null> => {
+        if (!pick || !pick.ratingKey) {
+          return Promise.resolve(null)
+        }
+
+        const pickedRatingKey = pick.ratingKey
+
+        let itemRequest = itemRequests.get(pickedRatingKey)
+
+        if (!itemRequest) {
+          const play = plays.find((play) => {
+            const ratingKey = getRatingKey(play)
+
+            return (
+              ratingKey !== null &&
+              normalizeJellyfinId(ratingKey) === pickedRatingKey
             )
-
-            return null
           })
-      const [item, others] = await Promise.all([
-        getItem(topPlay),
-        Promise.all(
-          otherPlays.map(async ({ play, ...other }) => ({
-            ...other,
-            item: await getItem(play),
-          })),
-        ),
-      ])
 
-      return { ...entry, item, others }
+          itemRequest = play
+            ? source.getPlayItem(play).catch((error) => {
+                console.error(
+                  '[REWIND] - Could not look up an anime pick!',
+                  error,
+                )
+
+                return null
+              })
+            : Promise.resolve(null)
+          itemRequests.set(pickedRatingKey, itemRequest)
+        }
+
+        return itemRequest.then((item) =>
+          item
+            ? {
+                ...item,
+                total_duration: pick.duration / 1000,
+                total_plays: pick.plays,
+                users_watched: undefined,
+              }
+            : null,
+        )
+      }
+      const [hiddenItem, worstItem, mostPopularItem, bestRatedItem] =
+        await Promise.all([
+          settings.rewind.hiddenStories.includes('anime_low')
+            ? null
+            : getPickItem(anime.hidden),
+          settings.rewind.hiddenStories.includes('anime_low')
+            ? null
+            : getPickItem(anime.worst),
+          settings.rewind.hiddenStories.includes('anime_high')
+            ? null
+            : getPickItem(anime.mostPopular),
+          settings.rewind.hiddenStories.includes('anime_high')
+            ? null
+            : getPickItem(anime.bestRated),
+        ])
+
+      if (anime.hidden) {
+        anime.hidden.item = hiddenItem
+      }
+
+      if (anime.worst) {
+        anime.worst.item = worstItem
+      }
+
+      if (anime.mostPopular) {
+        anime.mostPopular.item = mostPopularItem
+      }
+
+      if (anime.bestRated) {
+        anime.bestRated.item = bestRatedItem
+      }
+    }
+
+    return anime
+  }
+  const readMonthlyHighlights = async () => {
+    return Promise.all(
+      (settings.rewind.hiddenStories.includes('first_of_month')
+        ? []
+        : getMonthlyPlaybackHighlights(plays, timeZone)
+            .sort((a, b) => b.totalDuration - a.totalDuration)
+            .slice(0, 5)
+      ).map(async ({ topPlay, otherPlays, ...entry }) => {
+        const getItem = (play: typeof topPlay) =>
+          getStatsSource(settings)
+            .getPlayItem(play)
+            .catch((error) => {
+              console.error(
+                '[REWIND] - Unable to look up a monthly highlight!',
+                error,
+              )
+
+              return null
+            })
+        const [item, others] = await Promise.all([
+          getItem(topPlay),
+          Promise.all(
+            otherPlays.map(async ({ play, ...other }) => ({
+              ...other,
+              item: await getItem(play),
+            })),
+          ),
+        ])
+
+        return { ...entry, item, others }
+      }),
+    )
+  }
+  // Names no one, but counts the other users, so it's left out with their stats
+  const readTrendsetter = async () => {
+    if (
+      isOthersHidden ||
+      !hasFirstPlayTotals ||
+      settings.rewind.hiddenStories.includes('trendsetter')
+    ) {
+      return null
+    }
+
+    const source = getStatsSource(settings)
+    const shows = findTrendsetterShows(
+      await source.getHistoryPlays({
+        since: new Date(0).toISOString(),
+        until,
+        libraries,
+      }),
+      user.id,
+      since,
+      settings.general.minPlayPercent,
+      settings.general.excludedUsers,
+    )
+    const top = await Promise.all(
+      shows.slice(0, 3).map(async ({ play, followers }) => ({
+        item: await source.getPlayItem(play),
+        followers,
+      })),
+    )
+
+    return shows.length ? { count: shows.length, top } : null
+  }
+  // A story that fails is left out, rather than the whole Rewind
+  const orNothing = <T,>(story: Promise<T>) =>
+    story.catch((error) => {
+      console.error('[REWIND] - Unable to read a show story!', error)
+
+      return null
+    })
+  // Each waits on its own lookups, so they're read side by side
+  const [
+    anime,
+    titleMoments,
+    yearOverYear,
+    monthlyHighlights,
+    topPeople,
+    trendsetter,
+  ] = await Promise.all([
+    readAnime(),
+    getTitleMoments(
+      plays,
+      allPlays,
+      until,
+      getTopHeadlines(topMediaItems, settings.rewind.hiddenStories, !!topTrack),
+    ),
+    getYearOverYear(allPlays, period, timeZone, {
+      shows: topMediaItems.shows[0],
+      movies: topMediaItems.movies[0],
     }),
-  )
+    readMonthlyHighlights(),
+    addCharacters(people, plays),
+    orNothing(readTrendsetter()),
+  ])
   const userRewind: UserRewind = {
     monthlyHighlights,
     playback: getPlaybackPreferences(plays, comparisonPlays ?? []),
@@ -485,9 +627,10 @@ async function getRewind(
     usersTop: usersTop?.items ?? null,
     shows: { top: topMediaItems.shows, ...totals.shows },
     movies: { top: topMediaItems.movies, ...totals.movies },
-    people,
+    people: topPeople,
     genres,
     anime,
+    trendsetter,
     audio: { top: topMediaItems.audio, ...totals.audio, topTrack },
     titleMoments,
     yearOverYear,
@@ -544,6 +687,8 @@ async function getRewind(
 
   const { isThemeMusicActive } = settings.rewind
   const previewItems: PreviewItem[] = []
+  // One per page load, so an item keeps its theme from story to story
+  const themeVariant = randomInt(1_000_000)
   // What stands in for music the media server can't play: a preview of a
   // title's soundtrack, or of a song
   const getPreview = (item: PreviewItem | null) => {
@@ -565,7 +710,7 @@ async function getRewind(
     isThemeMusicActive
       ? [
           getPlexThemeUrl(settings, show?.rating_key),
-          getJellyfinThemeUrl(settings, show?.rating_key),
+          getJellyfinThemeUrl(settings, show?.rating_key, themeVariant),
           getThemeSongUrl(show?.tvdb_id),
           getPreview(toSoundtrackItem('show', show?.tmdb_id)),
         ].filter((url) => url !== null)
@@ -575,7 +720,7 @@ async function getRewind(
     isThemeMusicActive
       ? [
           getPlexThemeUrl(settings, movie.rating_key),
-          getJellyfinThemeUrl(settings, movie.rating_key),
+          getJellyfinThemeUrl(settings, movie.rating_key, themeVariant),
           getPreview(toSoundtrackItem('movie', movie.tmdb_id)),
         ].filter((url) => url !== null)
       : []
@@ -601,6 +746,14 @@ async function getRewind(
       getPlexTrackUrl(settings, track?.ratingKey),
       getPreview(toSongItem(track)),
     ].filter((url) => url !== null)
+  const getAnimePickThemes = (pick: AnimePick | null | undefined) => {
+    const theme =
+      isThemeMusicActive && pick?.itemId
+        ? getJellyfinThemeUrl(settings, pick.itemId, themeVariant)
+        : null
+
+    return theme ? [theme] : []
+  }
   const artistTracks = isThemeMusicActive
     ? getArtistTopTracks(
         plays,
@@ -652,6 +805,12 @@ async function getRewind(
     topTrack: isThemeMusicActive ? getTrackMusic(topTrack) : [],
     artistTracks: artistTracks.map(getTrackMusic),
     monthlyGemThemes,
+    animePickThemes: {
+      hidden: getAnimePickThemes(userRewind.anime?.hidden),
+      worst: getAnimePickThemes(userRewind.anime?.worst),
+      mostPopular: getAnimePickThemes(userRewind.anime?.mostPopular),
+      bestRated: getAnimePickThemes(userRewind.anime?.bestRated),
+    },
     titleThemes: {
       comfortWatch: getCardMusic(titles.comfortWatch),
       timeTravel: getCardMusic(titles.timeTravel?.oldest),

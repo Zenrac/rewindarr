@@ -9,12 +9,36 @@ function media(overrides: Partial<AnimeMedia> = {}): AnimeMedia {
     season: 'FALL',
     seasonYear: 2023,
     studios: [{ id: 1, name: 'MADHOUSE' }],
+    image: null,
+    popularity: null,
+    score: null,
+    tags: [],
     ...overrides,
   }
 }
 
-function watched(anilistId: number, duration: number, name = 'Frieren') {
-  return { anilistId, duration, name }
+function watched(
+  anilistId: number,
+  duration: number,
+  name = 'Frieren',
+  itemId?: string,
+  ids: {
+    tmdb?: number | null
+    imdb?: string | null
+    tvdb?: number | null
+  } = {},
+) {
+  return {
+    anilistId,
+    mediaType: 'show' as const,
+    ids,
+    ratingKey: itemId ?? null,
+    duration,
+    plays: 1,
+    name,
+    episodes: [],
+    itemId,
+  }
 }
 
 describe('toAnimeMedia', () => {
@@ -64,6 +88,8 @@ describe('summarizeAnime', () => {
           }),
         ],
       ]),
+      2023,
+      0,
     )
 
     expect(stats).toEqual({
@@ -75,22 +101,77 @@ describe('summarizeAnime', () => {
         { name: 'MANGA', share: 0.75 },
         { name: 'LIGHT_NOVEL', share: 0.25 },
       ],
-      season: {
-        season: 'FALL',
-        year: 2023,
-        share: 0.75,
-        titles: ['Frieren'],
-      },
+      tags: [],
+      protagonists: null,
+      simulcast: null,
+      hidden: null,
+      worst: null,
+      mostPopular: null,
+      bestRated: null,
+      seasons: [
+        {
+          season: 'FALL',
+          year: 2023,
+          share: 1,
+          count: 1,
+          duration: 300,
+          episodes: 0,
+          titles: [
+            { name: 'Frieren', image: null, duration: 300, episodes: 0 },
+          ],
+        },
+      ],
     })
   })
 
-  it('is null when most of the time is on titles not found', () => {
-    expect(
+  it('takes ten hours of anime, however much else was watched', () => {
+    const hour = 60 * 60 * 1000
+    const summarize = (anime: number) =>
       summarizeAnime(
-        [watched(1, 100), watched(0, 200)],
+        [watched(1, anime), watched(0, 100 * hour)],
         new Map([[1, media()]]),
-      ),
-    ).toBeNull()
+        2023,
+      )
+
+    expect(summarize(10 * hour)).not.toBeNull()
+    expect(summarize(9 * hour)).toBeNull()
+  })
+
+  it('splits time and unique episodes between live and catch-up viewing', () => {
+    const entry = {
+      ...watched(1, 450, 'Frieren', 'item-1'),
+      dates: [
+        { at: Date.UTC(2023, 9, 20), duration: 100, episode: '1-1' },
+        { at: Date.UTC(2024, 5, 1), duration: 300, episode: '1-2' },
+        { at: Date.UTC(2023, 9, 21), duration: 50, episode: '1-1' },
+      ],
+    }
+
+    expect(
+      summarizeAnime([entry], new Map([[1, media()]]), 2023, 0)?.simulcast,
+    ).toEqual({
+      share: 1 / 3,
+      liveDuration: 150,
+      liveEpisodes: 1,
+      catchUpDuration: 300,
+      catchUpEpisodes: 1,
+      liveTitles: [{ name: 'Frieren', image: null, itemId: 'item-1' }],
+      catchUpTitles: [{ name: 'Frieren', image: null, itemId: 'item-1' }],
+    })
+  })
+
+  it('keeps every title in the live list instead of capping it at six', () => {
+    const entries = Array.from({ length: 8 }, (_, index) => ({
+      ...watched(index + 1, 100, `Anime ${index + 1}`, `item-${index + 1}`),
+      dates: [{ at: Date.UTC(2023, 9, 20), duration: 100, episode: '1-1' }],
+    }))
+    const mediaEntries = new Map(
+      entries.map(({ anilistId }) => [anilistId, media()]),
+    )
+    const simulcast = summarizeAnime(entries, mediaEntries, 2023, 0)?.simulcast
+
+    expect(simulcast?.liveTitles).toHaveLength(8)
+    expect(simulcast?.catchUpTitles).toEqual([])
   })
 
   it('leaves out what AniList doesn’t say', () => {
@@ -98,7 +179,99 @@ describe('summarizeAnime', () => {
       summarizeAnime(
         [watched(1, 100)],
         new Map([[1, media({ source: null, season: null, studios: [] })]]),
+        2023,
+        0,
       ),
-    ).toEqual({ studios: [], sources: [], season: null })
+    ).toEqual({
+      studios: [],
+      sources: [],
+      seasons: [],
+      tags: [],
+      protagonists: null,
+      simulcast: null,
+      hidden: null,
+      worst: null,
+      mostPopular: null,
+      bestRated: null,
+    })
+  })
+
+  it('keeps eight tags and the external link IDs for the revealed picks', () => {
+    const watchedEntries = Array.from({ length: 12 }, (_, i) =>
+      watched(i + 1, 20 * 60 * 1000, `Anime ${i + 1}`, `item-${i + 1}`, {
+        tmdb: i + 1,
+        imdb: `tt${i + 1}`,
+        tvdb: i + 100,
+      }),
+    )
+    const mediaEntries = new Map(
+      watchedEntries.map(
+        ({ anilistId }) =>
+          [
+            anilistId,
+            media({
+              popularity: 12 - anilistId,
+              score: anilistId,
+              tags: [`Tag ${anilistId}`],
+            }),
+          ] as const,
+      ),
+    )
+    const stats = summarizeAnime(watchedEntries, mediaEntries, 2023, 0)
+
+    expect(stats?.tags).toHaveLength(8)
+    expect(stats?.hidden).toMatchObject({
+      anilistId: 12,
+      mediaType: 'show',
+      ratingKey: 'item-12',
+      ids: { tmdb: 12, imdb: 'tt12', tvdb: 111 },
+      itemId: 'item-12',
+      duration: 20 * 60 * 1000,
+      plays: 1,
+    })
+    expect(stats?.worst).toMatchObject({
+      anilistId: 1,
+      mediaType: 'show',
+      ratingKey: 'item-1',
+      ids: { tmdb: 1, imdb: 'tt1', tvdb: 100 },
+      itemId: 'item-1',
+      duration: 20 * 60 * 1000,
+      plays: 1,
+    })
+    expect(stats?.mostPopular).toMatchObject({
+      anilistId: 1,
+      ratingKey: 'item-1',
+      value: 11,
+    })
+    expect(stats?.bestRated).toMatchObject({
+      anilistId: 12,
+      ratingKey: 'item-12',
+      value: 12,
+    })
+  })
+
+  it('moves protagonist tags into a watch-time split', () => {
+    const stats = summarizeAnime(
+      [watched(1, 100), watched(2, 300)],
+      new Map([
+        [
+          1,
+          media({
+            tags: ['Male Protagonist', 'Shounen'],
+          }),
+        ],
+        [
+          2,
+          media({
+            tags: ['Female Protagonist', 'School'],
+          }),
+        ],
+      ]),
+      2023,
+      0,
+    )
+
+    expect(stats?.tags.map(({ name }) => name)).toEqual(['School', 'Shounen'])
+    expect(stats?.protagonists).toEqual({ male: 0.25, female: 0.75 })
   })
 })

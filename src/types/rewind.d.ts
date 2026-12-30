@@ -47,6 +47,11 @@ export type TopTrack = {
   isOnly: boolean
 }
 
+export type TrendsetterShow = {
+  item: ItemRow
+  followers: number
+}
+
 export type PlaybackShare = {
   name: string
   share: number
@@ -129,6 +134,9 @@ export type UserRewind = {
   movies: LibraryRewind
   people: TopPeople
   genres: Genres
+  // The shows started before anyone else on the server, the most followed
+  // first
+  trendsetter?: { count: number; top: TrendsetterShow[] } | null
   // Null when the anime stories are off, or too little is known
   anime?: AnimeStats | null
   audio: LibraryRewind & {

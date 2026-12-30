@@ -26,6 +26,26 @@ const nextConfig: NextConfig = {
         hostname: 'image.tmdb.org',
         pathname: '/t/p/**',
       },
+      {
+        protocol: 'https',
+        hostname: 's1.anilist.co',
+        pathname: '/file/anilistcdn/media/anime/cover/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 's2.anilist.co',
+        pathname: '/file/anilistcdn/media/anime/cover/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 's3.anilist.co',
+        pathname: '/file/anilistcdn/media/anime/cover/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 's4.anilist.co',
+        pathname: '/file/anilistcdn/media/anime/cover/**',
+      },
     ],
   },
   async headers() {

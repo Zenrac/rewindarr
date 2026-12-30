@@ -219,7 +219,7 @@
       "token": "Jeton (facultatif)",
       "tokenDescription": "Permet au Rewind de jouer la musique de votre bibliothèque. <link>Comment le trouver ?</link>",
       "optionalService": "{service} (facultatif)",
-      "plexUrlHelp": "Ajoute des liens qui ouvrent les titres dans Plex et permet au propriétaire d'un serveur Tracearr non lié de se connecter",
+      "plexUrlHelp": "Ajoutez des liens pour ouvrir les titres dans Plex et permettre au propriétaire d'un serveur Tracearr non lié de se connecter",
       "jellyfinApiKey": "Clé API",
       "jellyfinApiKeyDescription": "Permet à Rewind de lire les génériques et les vidéos « backdrops » de votre bibliothèque",
       "jellyfinUrlHelp": "Pour la connexion et les liens qui ouvrent les titres dans Jellyfin",
@@ -319,6 +319,10 @@
         "studios": "Studios",
         "source_material": "Œuvre d’origine",
         "airing_season": "Saison de diffusion",
+        "anime_tags": "Tags d’animés",
+        "anime_protagonists": "Protagonistes des animés",
+        "anime_low": "Animés les moins connus et les moins bien notés",
+        "anime_high": "Animés les plus connus et les mieux notés",
         "audio": "Musique",
         "audio_top": "Top des artistes",
         "comfort_watch": "Valeur sûre",
@@ -340,16 +344,18 @@
         "platform": "Plateforme principale",
         "languages": "Langues audio et sous-titres",
         "personality": "Profil de spectateur",
-        "summary": "Résumé"
+        "summary": "Résumé",
+        "trendsetter": "Précurseur",
+        "simulcast": "Simulcast ou rattrapage"
       },
       "excludedGenres": "Genres exclus",
       "excludedGenresDescription": "Absents des classements de genres et de l'affinité de goûts. Séparez-les par des virgules, écrits comme dans Rewind",
       "themeAvoidedWords": "Thèmes à éviter (Jellyfin)",
       "themeAvoidedWordsDescription": "Mots dans le nom du fichier, séparés par des virgules. Ces thèmes passent en dernier",
       "themeMusic": "Génériques",
-      "themeMusicDescription": "Joue la musique des favoris du spectateur",
+      "themeMusicDescription": "Jouez la musique des favoris du spectateur",
       "anilist": "Stories animés",
-      "anilistDescription": "Studios, œuvre d'origine et saison de diffusion via AniList. Envoie à AniList les ID des animés regardés et télécharge la liste anime de Fribb depuis GitHub",
+      "anilistDescription": "Studios, œuvre d'origine, saison de diffusion, tags et notes via AniList. Envoie à AniList les ID des animés regardés et télécharge la liste anime de Fribb depuis GitHub. Le navigateur de chaque spectateur charge les affiches et portraits de personnages depuis AniList",
       "musicTrack": "Musique de fond",
       "musicTrackDescription": "Jusqu'à {size}",
       "musicFileDetails": "{format} · {size}",
@@ -618,10 +624,28 @@
       "averageUser": "Utilisateur moyen"
     },
     "Anime": {
-      "studios": "{count, plural, one {Le <top>studio</top>} other {Les <top># studios</top>}} derrière ton année",
-      "sources": "D'où viennent <top>tes animés</top>",
-      "season": "Tu n'as pas quitté <season>{seasonName, select, WINTER {l’hiver} SPRING {le printemps} SUMMER {l’été} other {l’automne}} {year}</season>",
-      "seasonShare": "Cette saison a eu <share>{shareValue, number, percent}</share> de ton temps devant des animés",
+      "topTags": "Vos <tag>8 tags</tag> de l’année",
+      "protagonists": "Qui a <lead>porté les histoires</lead> que vous avez regardées ?",
+      "maleProtagonist": "Protagoniste masculin",
+      "femaleProtagonist": "Protagoniste féminin",
+      "lowStoryTitle": "Vos animés <highlight>les moins connus et les moins bien notés</highlight>",
+      "highStoryTitle": "Vos animés <highlight>les plus connus et les mieux notés</highlight>",
+      "mixedStoryTitle": "Les <highlight>extrêmes de vos animés</highlight>",
+      "hiddenLabel": "Le moins connu",
+      "hiddenValue": "Seulement {value, number} personnes l'ont sur leur AniList, et vous y avez passé {time}",
+      "worstLabel": "Le moins bien noté",
+      "worstValue": "Noté {value}/100 sur AniList, et vous l'avez quand même regardé {time}",
+      "popularLabel": "Le plus connu",
+      "popularValue": "{value, number} personnes l'ont sur leur AniList, et vous y avez passé {time}",
+      "bestLabel": "Le mieux noté",
+      "bestValue": "Noté {value}/100 sur AniList, et vous y avez passé {time}",
+      "voiceOf": "Voix : {name}",
+      "seasonLabel": "{seasonName, select, WINTER {Hiver} SPRING {Printemps} SUMMER {Été} other {Automne}}",
+      "topSeason": "Les <season>saisons d’animés</season> de {year} que vous avez le plus regardées",
+      "animeCount": "{count, plural, one {# animé} other {# animés différents}}",
+      "episodes": "{count, plural, one {# épisode} other {# épisodes}}",
+      "studios": "{count, plural, one {Le <top>studio</top>} other {Les <top># studios</top>}} derrière votre année",
+      "sources": "D'où viennent <top>vos animés</top>",
       "sourceNames": {
         "ORIGINAL": "Œuvre originale",
         "MANGA": "Manga",
@@ -638,7 +662,12 @@
         "COMIC": "BD",
         "MULTIMEDIA_PROJECT": "Projet multimédia",
         "PICTURE_BOOK": "Album illustré"
-      }
+      },
+      "mostlyLive": "Vous avez regardé vos animés <highlight>à leur sortie</highlight>",
+      "mostlyCatchUp": "Vous avez surtout fait du <highlight>rattrapage</highlight>",
+      "live": "Pendant la saison de diffusion",
+      "catchUp": "En rattrapage",
+      "liveCount": "{count, plural, one {# animé suivi en simulcast} other {# animés suivis en simulcast}}"
     },
     "Welcome": {
       "welcome": "Bienvenue dans votre <rewind>{hasServerName, select, true {{serverName} Rewind} other {Rewind}}</rewind>, <user>{userValue} !</user>",
@@ -961,6 +990,10 @@
         "moviesShowsAudio": "De vos <movies>films</movies> préférés aux <shows>séries</shows> les plus divertissantes et aux <tracks>morceaux</tracks> les plus mémorables, ce fut un voyage inoubliable.",
         "none": "Ce fut un voyage inoubliable."
       }
+    },
+    "Trendsetter": {
+      "count": "Sur {serverName}, vous avez lancé <count>{countValue, plural, one {# série} other {# séries}}</count> <first>avant tout le monde</first>",
+      "followers": "{count, plural, one {# personne vous a suivi} other {# personnes vous ont suivi}}"
     }
   },
   "MediaItem": {

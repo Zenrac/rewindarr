@@ -119,6 +119,7 @@ function findCut(
 
 function PersonRow({ person, i, type, isPlaceholder }: RowProps) {
   const translations = useTranslations()
+  const tAnime = useTranslations('Rewind.Anime')
   const t = useTranslations('Rewind.People')
   const format = useFormatter()
   const titlesId = useId()
@@ -129,7 +130,7 @@ function PersonRow({ person, i, type, isPlaceholder }: RowProps) {
   const titles = format.list(person.titles, { type: 'unit' })
   const seeMore = t('seeMore')
   // A line shorter beside the names, so the row stays as tall as the portrait
-  const lines = person.together.length ? 1 : 2
+  const lines = person.together.length || person.characters?.length ? 1 : 2
 
   // Before paint, so the full list never shows first. The cut changes with
   // the width the titles get, and once the font has loaded.
@@ -202,6 +203,30 @@ function PersonRow({ person, i, type, isPlaceholder }: RowProps) {
         <h2 className='truncate leading-snug font-medium sm:text-lg'>
           {person.name}
         </h2>
+        {!!person.characters?.length && (
+          <p className='flex items-center gap-1.5 text-sm text-neutral-200'>
+            <span className='flex shrink-0 -space-x-1.5'>
+              {person.characters.map(({ name, image }) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={name}
+                  src={image}
+                  alt={name}
+                  title={name}
+                  className='size-6 rounded-full object-cover object-top'
+                />
+              ))}
+            </span>
+            <span className='min-w-0 flex-1 truncate'>
+              {tAnime('voiceOf', {
+                name: format.list(
+                  person.characters.map(({ name }) => name),
+                  { type: 'conjunction' },
+                ),
+              })}
+            </span>
+          </p>
+        )}
         {person.together.length > 0 && (
           <p className='truncate text-sm text-neutral-300'>
             {formatTogether(person.together)}
