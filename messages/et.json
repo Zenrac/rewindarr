@@ -969,6 +969,12 @@
         "genre": {
           "label": "Lemmikžanr"
         },
+        "genres": {
+          "label": "Populaarseimad žanrid"
+        },
+        "animeTags": {
+          "label": "Populaarseimad anime sildid"
+        },
         "binge": {
           "label": "Suurim maraton",
           "value": "{count, plural, one {# osa} other {# osa}}"
@@ -1020,7 +1026,7 @@
     },
     "Comeback": {
       "intro": "Sa naasid sarja <title>{titleValue}</title> juurde",
-      "detail": "Pärast <months>{monthsValue, plural, one {# kuu} other {# kuu}}</months> pikkust pausi"
+      "detail": "Pärast <months>{monthsValue, plural, one {# kuu} other {# kuu}}</months> pikkust pausi…"
     },
     "MissedOut": {
       "intro": "<title>{titleValue}</title> jäi sul nägemata",

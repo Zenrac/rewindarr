@@ -1,13 +1,14 @@
 import { RewindStory } from '@/types/rewind'
 import { ComputerDesktopIcon } from '@heroicons/react/24/outline'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import RewindCat from '../RewindCat'
 import RewindStat from '../RewindStat'
+import ShareBar from '../ShareBar'
 
 export default function StoryPlatform({ userRewind }: RewindStory) {
   const t = useTranslations('Rewind.Platform')
-  const format = useFormatter()
-  const [top, ...others] = userRewind.playback.platforms.slice(0, 5)
+  const platforms = userRewind.playback.platforms.slice(0, 5)
+  const [top] = platforms
 
   if (!top) return null
 
@@ -25,23 +26,22 @@ export default function StoryPlatform({ userRewind }: RewindStory) {
           })}
         </p>
       </RewindStat>
-      {others.length > 0 && (
-        <RewindStat step={1} noScale>
-          <ul className='max-w-md space-y-2'>
-            {others.map((platform) => (
-              <li key={platform.name} className='flex justify-between gap-4'>
-                <span className='truncate text-white'>{platform.name}</span>
-                <span className='tabular-nums'>
-                  {format.number(platform.share, {
-                    style: 'percent',
-                    maximumFractionDigits: 0,
-                  })}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </RewindStat>
-      )}
+      <RewindStat step={1} noScale>
+        <ul className='w-full space-y-3'>
+          {platforms.map((platform, index) => (
+            <li key={platform.name}>
+              <p className='truncate text-base font-medium text-white'>
+                {platform.name}
+              </p>
+              <ShareBar
+                share={platform.share}
+                delay={index * 0.1}
+                variant={index === 0 ? 'user' : 'muted'}
+              />
+            </li>
+          ))}
+        </ul>
+      </RewindStat>
     </>
   )
 }

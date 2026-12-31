@@ -15,19 +15,19 @@ export default function StoryComeback({ userRewind, settings }: RewindStory) {
     <>
       <RewindStat>
         <p>
+          {t.rich('detail', {
+            monthsValue: comeback.months,
+            months: (chunks) => <span className='rewind-stat'>{chunks}</span>,
+          })}
+        </p>
+      </RewindStat>
+      <RewindStat step={1} noScale>
+        <p>
           {t.rich('intro', {
             titleValue: comeback.item.title,
             title: (chunks) => (
               <RewindCat icon={<ArrowUturnLeftIcon />}>{chunks}</RewindCat>
             ),
-          })}
-        </p>
-      </RewindStat>
-      <RewindStat step={1} noScale>
-        <p className='mb-2'>
-          {t.rich('detail', {
-            monthsValue: comeback.months,
-            months: (chunks) => <span className='rewind-stat'>{chunks}</span>,
           })}
         </p>
         <div className='text-base leading-normal font-normal tracking-normal'>

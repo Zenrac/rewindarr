@@ -969,6 +969,12 @@
         "genre": {
           "label": "Genre favori"
         },
+        "genres": {
+          "label": "Top genres"
+        },
+        "animeTags": {
+          "label": "Top tags d’anime"
+        },
         "binge": {
           "label": "Plus gros marathon",
           "value": "{count, plural, one {# épisode} other {# épisodes}}"
@@ -1020,7 +1026,7 @@
     },
     "Comeback": {
       "intro": "Vous avez repris <title>{titleValue}</title>",
-      "detail": "Après <months>{monthsValue, plural, one {# mois} other {# mois}}</months> de pause"
+      "detail": "Après <months>{monthsValue, plural, one {# mois} other {# mois}}</months> de pause…"
     },
     "MissedOut": {
       "intro": "Vous êtes passé à côté de <title>{titleValue}</title>",

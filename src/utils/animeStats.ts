@@ -1,7 +1,7 @@
 // The anime stories' numbers, from the user's plays. Each title's AniList ID
 // comes from Jellyfin, and from the anime list for a title Jellyfin has none
 // for.
-import { AnimeMedia, AnimeShare, AnimeStats } from '@/types/anime'
+import { AnimeMedia, AnimeShare, AnimeStats, AnimeTitle } from '@/types/anime'
 import { HistoryPlay, TopPeople } from '@/types/statsSource'
 import { chunk, groupBy, maxBy, minBy, orderBy, sumBy, uniq } from 'lodash'
 import { getAnimeMedia } from './anilist'
@@ -286,6 +286,82 @@ function rankShares(
     : []
 }
 
+function rankTitleShares(
+  entries: (Watched & { media: AnimeMedia })[],
+  getNames: (entry: Watched & { media: AnimeMedia }) => string[],
+  limit = TOP,
+): AnimeStats['studios'] {
+  const named = entries
+    .map((entry) => ({ ...entry, names: [...new Set(getNames(entry))] }))
+    .filter((entry) => entry.names.length)
+  const total = sumBy(named, 'duration')
+  const durations = new Map<
+    string,
+    {
+      duration: number
+      titles: Map<number, AnimeTitle & { episodeIds: Set<string> }>
+    }
+  >()
+
+  for (const entry of named) {
+    for (const name of entry.names) {
+      const current = durations.get(name) ?? {
+        duration: 0,
+        titles: new Map(),
+      }
+      const title = current.titles.get(entry.anilistId)
+
+      current.duration += entry.duration
+
+      if (title) {
+        title.duration += entry.duration
+        entry.episodes.forEach((episode) => title.episodeIds.add(episode))
+        title.itemId ??= entry.itemId
+        title.image ??= entry.media.image
+      } else {
+        current.titles.set(entry.anilistId, {
+          name: entry.name,
+          image: entry.media.image,
+          itemId: entry.itemId,
+          duration: entry.duration,
+          episodes: 0,
+          episodeIds: new Set(entry.episodes),
+        })
+      }
+
+      durations.set(name, current)
+    }
+  }
+
+  return total
+    ? orderBy(
+        [...durations],
+        [(entry) => entry[1].duration, (entry) => entry[0]],
+        ['desc', 'asc'],
+      )
+        .slice(0, limit)
+        .map(([name, value]) => {
+          const titles = orderBy(
+            [...value.titles.values()],
+            [(title) => title.duration, (title) => title.name],
+            ['desc', 'asc'],
+          )
+
+          return {
+            name,
+            share: value.duration / total,
+            count: titles.length,
+            episodes: sumBy(titles, (title) => title.episodeIds.size),
+            duration: value.duration,
+            titles: titles.map(({ episodeIds, ...title }) => ({
+              ...title,
+              episodes: episodeIds.size,
+            })),
+          }
+        })
+    : []
+}
+
 function getProtagonistShares(
   entries: (Watched & { media: AnimeMedia })[],
 ): AnimeStats['protagonists'] {
@@ -516,18 +592,27 @@ export function summarizeAnime(
     return null
   }
 
+  const episodesByTitle = new Map<number, Set<string>>()
+
+  for (const entry of found) {
+    const episodes = episodesByTitle.get(entry.anilistId) ?? new Set<string>()
+
+    entry.episodes.forEach((episode) => episodes.add(episode))
+    episodesByTitle.set(entry.anilistId, episodes)
+  }
+
   return {
-    studios: rankShares(
-      found.map(({ duration, media }) => ({
-        duration,
-        names: media.studios.map((studio) => studio.name),
-      })),
+    count: episodesByTitle.size,
+    episodes: sumBy([...episodesByTitle.values()], (episodes) => episodes.size),
+    studios: rankTitleShares(
+      found,
+      (entry) => entry.media.studios.map(({ name }) => name),
+      4,
     ),
-    sources: rankShares(
-      found.map(({ duration, media }) => ({
-        duration,
-        names: media.source ? [media.source] : [],
-      })),
+    sources: rankTitleShares(
+      found,
+      (entry) => (entry.media.source ? [entry.media.source] : []),
+      4,
     ),
     seasons: rankSeasons(found, year),
     tags: rankShares(

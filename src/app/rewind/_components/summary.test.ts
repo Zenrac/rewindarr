@@ -37,6 +37,23 @@ describe('getSummaryTops', () => {
     ])
   })
 
+  it('takes the top three shows when anime stats are available', () => {
+    const animeRewind = {
+      ...rewind(
+        [row('Frieren'), row('Dungeon Meshi'), row('Pluto'), row('Dandadan')],
+        [row('Dune')],
+        [row('Radiohead')],
+      ),
+      anime: {},
+    } as unknown as UserRewind
+
+    expect(getSummaryTops(animeRewind)).toEqual([
+      { type: 'show', item: row('Frieren'), rank: 1 },
+      { type: 'show', item: row('Dungeon Meshi'), rank: 2 },
+      { type: 'show', item: row('Pluto'), rank: 3 },
+    ])
+  })
+
   it('leaves out a kind without any', () => {
     expect(getSummaryTops(rewind([], [row('Dune')], []))).toEqual([
       { type: 'movie', item: row('Dune') },
@@ -179,6 +196,40 @@ describe('getSummaryHighlights', () => {
     expect(getSummaryHighlights(withHighlights())).toEqual([
       { type: 'topPercent', percent: 5 },
       { type: 'genre', name: 'Drama' },
+      { type: 'binge', episodes: 9, title: 'Severance', duration: 18240 },
+    ])
+  })
+
+  it('shows top genres and AniList tags in anime rewinds', () => {
+    expect(
+      getSummaryHighlights(
+        withHighlights({
+          anime: {
+            tags: [
+              { name: 'Fantasy', share: 0.8 },
+              { name: 'Adventure', share: 0.7 },
+              { name: 'Drama', share: 0.6 },
+              { name: 'Comedy', share: 0.5 },
+            ],
+          } as UserRewind['anime'],
+          genres: {
+            shows: [
+              { name: 'Drama', share: 0.6 },
+              { name: 'Adventure', share: 0.4 },
+              { name: 'Fantasy', share: 0.2 },
+            ],
+            movies: [],
+            match: null,
+          },
+        }),
+      ),
+    ).toEqual([
+      { type: 'topPercent', percent: 5 },
+      { type: 'genres', names: ['Drama', 'Adventure', 'Fantasy'] },
+      {
+        type: 'animeTags',
+        names: ['Fantasy', 'Adventure', 'Drama'],
+      },
       { type: 'binge', episodes: 9, title: 'Severance', duration: 18240 },
     ])
   })

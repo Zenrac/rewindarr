@@ -223,7 +223,7 @@ export default function StorySummary({ userRewind, settings }: RewindStory) {
         <div className='mt-5 grid items-start gap-5 sm:mt-6 sm:grid-cols-2 sm:gap-8'>
           {tops.length > 0 && (
             <ul className='grid grid-cols-3 gap-3'>
-              {tops.map(({ type, label, item, srcs }) => {
+              {tops.map(({ type, rank, label, item, srcs }) => {
                 const deeplink = getRowDeeplink(
                   item,
                   type,
@@ -242,7 +242,7 @@ export default function StorySummary({ userRewind, settings }: RewindStory) {
                 )
 
                 return (
-                  <li key={type} className='min-w-0'>
+                  <li key={`${type}-${rank ?? 'top'}`} className='min-w-0'>
                     {deeplink ? (
                       <MediaLink
                         title={item.title}

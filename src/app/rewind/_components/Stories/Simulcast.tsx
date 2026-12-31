@@ -1,8 +1,8 @@
 import MediaLink from '@/components/MediaItem/MediaLink'
 import { RewindStory } from '@/types/rewind'
-import { secondsToTime } from '@/utils/formatting'
 import { SignalIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
+import AnimeMetricsHeading from '../AnimeMetricsHeading'
 import FitList from '../FitList'
 import RewindCat from '../RewindCat'
 import RewindStat from '../RewindStat'
@@ -10,7 +10,6 @@ import ShareBar from '../ShareBar'
 
 export default function StorySimulcast({ userRewind }: RewindStory) {
   const t = useTranslations('Rewind.Anime')
-  const translations = useTranslations()
   const simulcast = userRewind.anime?.simulcast
 
   if (!simulcast) return null
@@ -51,60 +50,65 @@ export default function StorySimulcast({ userRewind }: RewindStory) {
           {shares.map(
             ({ key, share, isTop, titles, episodes, duration }, i) => (
               <li key={key}>
-                <p className='mb-1 font-medium'>{t(key)}</p>
+                {titles.length > 0 ? (
+                  <AnimeMetricsHeading
+                    label={t(key)}
+                    count={titles.length}
+                    countLabel={
+                      key === 'live'
+                        ? t('liveCount', { count: titles.length })
+                        : undefined
+                    }
+                    episodes={episodes}
+                    duration={duration}
+                  />
+                ) : (
+                  <p className='mb-1 font-medium'>{t(key)}</p>
+                )}
                 <ShareBar
                   share={share}
                   delay={i * 0.15}
                   variant={isTop ? 'user' : 'muted'}
                 />
                 {titles.length > 0 && (
-                  <>
-                    <p className='mt-4 mb-2 text-base font-normal tracking-normal'>
-                      {key === 'live'
-                        ? t('liveCount', { count: titles.length })
-                        : t('animeCount', { count: titles.length })}
-                      , {t('episodes', { count: episodes })},{' '}
-                      {secondsToTime(duration / 1000, translations)}
-                    </p>
-                    <FitList className='mt-1.5 flex w-full gap-1.5 overflow-hidden'>
-                      {titles.map(({ name, image, itemId }) => {
-                        const link =
-                          itemId && userRewind.media_server
-                            ? {
-                                mediaServer: userRewind.media_server,
-                                ratingKey: itemId,
-                              }
-                            : null
-                        const poster = image ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={image}
-                            alt={name}
-                            loading='lazy'
-                            className='aspect-[2/3] w-full rounded-md object-cover'
-                          />
-                        ) : (
-                          <div className='aspect-[2/3] w-full rounded-md bg-white/10' />
-                        )
+                  <FitList className='mt-1.5 flex w-full gap-1.5 overflow-hidden'>
+                    {titles.map(({ name, image, itemId }) => {
+                      const link =
+                        itemId && userRewind.media_server
+                          ? {
+                              mediaServer: userRewind.media_server,
+                              ratingKey: itemId,
+                            }
+                          : null
+                      const poster = image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={image}
+                          alt={name}
+                          loading='lazy'
+                          className='aspect-[2/3] w-full rounded-md object-cover'
+                        />
+                      ) : (
+                        <div className='aspect-[2/3] w-full rounded-md bg-white/10' />
+                      )
 
-                        return (
-                          <li key={name} className='w-12 shrink-0' title={name}>
-                            {link ? (
-                              <MediaLink
-                                title={name}
-                                link={link}
-                                className='block rounded-md transition-opacity hover:opacity-70'
-                              >
-                                {poster}
-                              </MediaLink>
-                            ) : (
-                              poster
-                            )}
-                          </li>
-                        )
-                      })}
-                    </FitList>
-                  </>
+                      return (
+                        <li key={name} className='w-12 shrink-0' title={name}>
+                          {link ? (
+                            <MediaLink
+                              title={name}
+                              link={link}
+                              className='block rounded-md transition-opacity hover:opacity-70'
+                            >
+                              {poster}
+                            </MediaLink>
+                          ) : (
+                            poster
+                          )}
+                        </li>
+                      )
+                    })}
+                  </FitList>
                 )}
               </li>
             ),

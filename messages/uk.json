@@ -969,6 +969,12 @@
         "genre": {
           "label": "Улюблений жанр"
         },
+        "genres": {
+          "label": "Найпопулярніші жанри"
+        },
+        "animeTags": {
+          "label": "Найпопулярніші теги аніме"
+        },
         "binge": {
           "label": "Найдовший серіальний марафон",
           "value": "{count, plural, one {# епізод} few {# епізоди} many {# епізодів} other {# епізодів}}"
@@ -1020,7 +1026,7 @@
     },
     "Comeback": {
       "intro": "Ви повернулися до <title>{titleValue}</title>",
-      "detail": "Після перерви: <months>{monthsValue, plural, one {# місяць} few {# місяці} many {# місяців} other {# місяця}}</months>"
+      "detail": "Після перерви: <months>{monthsValue, plural, one {# місяць} few {# місяці} many {# місяців} other {# місяця}}</months>…"
     },
     "MissedOut": {
       "intro": "Ви пропустили <title>{titleValue}</title>",

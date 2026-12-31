@@ -9,6 +9,7 @@ import {
   ClockIcon,
   FireIcon,
   ForwardIcon,
+  SparklesIcon,
   TagIcon,
   TrophyIcon,
 } from '@heroicons/react/24/outline'
@@ -30,7 +31,8 @@ type StatIcon = ComponentType<SVGProps<SVGSVGElement>>
 export type SummaryStat = {
   key: string
   label: string
-  value: string
+  value?: string
+  items?: string[]
   // A second line, like the binged show under the label and its time under
   // the value
   detail?: { label: string; value?: string }
@@ -41,6 +43,8 @@ export type SummaryStat = {
 const HIGHLIGHT_ICONS: Record<SummaryHighlight['type'], StatIcon> = {
   topPercent: TrophyIcon,
   genre: TagIcon,
+  genres: TagIcon,
+  animeTags: SparklesIcon,
   binge: ForwardIcon,
   streak: FireIcon,
   month: ChartBarIcon,
@@ -76,6 +80,7 @@ export default function useRewindSummary(
   settings: PublicSettings,
 ): RewindSummary {
   const t = useTranslations('Rewind.Summary')
+  const tAnime = useTranslations('Rewind.Anime')
   const tPersonality = useTranslations('Rewind.Personality')
   const tRoot = useTranslations()
   const locale = useLocale()
@@ -103,6 +108,14 @@ export default function useRewindSummary(
         }
       case 'genre':
         return { key: highlight.type, label, Icon, value: highlight.name }
+      case 'genres':
+      case 'animeTags':
+        return {
+          key: highlight.type,
+          label,
+          Icon,
+          items: highlight.names,
+        }
       case 'binge':
         return {
           key: highlight.type,
@@ -147,7 +160,7 @@ export default function useRewindSummary(
     image: user.image,
     tops: getSummaryTops(userRewind).map((top) => ({
       ...top,
-      label: t(`top.${top.type}`),
+      label: top.rank ? `#${top.rank}` : t(`top.${top.type}`),
       srcs: getPosterSrcs(top.item),
     })),
     stats: [
@@ -155,6 +168,14 @@ export default function useRewindSummary(
         key: 'total',
         label: t('totalTime'),
         value: userRewind.duration.user,
+        detail: userRewind.anime
+          ? {
+              label: tAnime('animeCount', { count: userRewind.anime.count }),
+              value: tAnime('episodes', {
+                count: userRewind.anime.episodes,
+              }),
+            }
+          : undefined,
         Icon: ClockIcon,
       },
       ...getSummaryHighlights(userRewind).map(toStat),

@@ -2,12 +2,12 @@
 
 import Rank from '@/components/MediaItem/Rank'
 import { RewindStory } from '@/types/rewind'
-import { secondsToTime } from '@/utils/formatting'
 import { countdownRow } from '@/utils/motion'
 import { SunIcon } from '@heroicons/react/24/outline'
 import clsx from 'clsx'
 import { motion } from 'motion/react'
 import { useTranslations } from 'next-intl'
+import AnimeMetricsHeading from '../AnimeMetricsHeading'
 import FitList from '../FitList'
 import RewindCat from '../RewindCat'
 import RewindStat from '../RewindStat'
@@ -16,7 +16,6 @@ import useCountdown from '../useCountdown'
 
 export default function StoryAiringSeason({ userRewind }: RewindStory) {
   const t = useTranslations('Rewind.Anime')
-  const translations = useTranslations()
   const seasons = userRewind.anime?.seasons ?? []
   const shownFrom = useCountdown(seasons.length)
   const top = seasons[0]
@@ -64,18 +63,12 @@ export default function StoryAiringSeason({ userRewind }: RewindStory) {
               </div>
 
               <div className='min-w-0 flex-1'>
-                <div className='mb-1 flex flex-wrap items-baseline justify-between gap-x-2'>
-                  <h2 className='font-medium sm:text-lg'>
-                    {t('seasonLabel', { seasonName: entry.season })}
-                  </h2>
-                  <p className='text-sm text-neutral-300'>
-                    {t('animeCount', { count: entry.count })},{' '}
-                    {entry.episodes > 0 && (
-                      <>{t('episodes', { count: entry.episodes })}, </>
-                    )}
-                    {secondsToTime(entry.duration / 1000, translations)}
-                  </p>
-                </div>
+                <AnimeMetricsHeading
+                  label={t('seasonLabel', { seasonName: entry.season })}
+                  count={entry.count}
+                  episodes={entry.episodes}
+                  duration={entry.duration}
+                />
                 <ShareBar
                   share={entry.share}
                   delay={0}

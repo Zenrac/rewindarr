@@ -969,6 +969,12 @@
         "genre": {
           "label": "Top genre"
         },
+        "genres": {
+          "label": "Top genres"
+        },
+        "animeTags": {
+          "label": "Top anime tags"
+        },
         "binge": {
           "label": "Biggest binge",
           "value": "{count, plural, one {# episode} other {# episodes}}"
@@ -1020,7 +1026,7 @@
     },
     "Comeback": {
       "intro": "You went back to <title>{titleValue}</title>",
-      "detail": "After a break of <months>{monthsValue, plural, one {# month} other {# months}}</months>"
+      "detail": "After a break of <months>{monthsValue, plural, one {# month} other {# months}}</months>…"
     },
     "MissedOut": {
       "intro": "You haven't watched <title>{titleValue}</title>",

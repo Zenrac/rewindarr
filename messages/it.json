@@ -969,6 +969,12 @@
         "genre": {
           "label": "Genere preferito"
         },
+        "genres": {
+          "label": "Generi principali"
+        },
+        "animeTags": {
+          "label": "Tag anime principali"
+        },
         "binge": {
           "label": "Maratona più lunga",
           "value": "{count, plural, one {# episodio} other {# episodi}}"
@@ -1020,7 +1026,7 @@
     },
     "Comeback": {
       "intro": "Hai ripreso <title>{titleValue}</title>",
-      "detail": "Dopo <months>{monthsValue, plural, one {# mese} other {# mesi}}</months> di pausa"
+      "detail": "Dopo <months>{monthsValue, plural, one {# mese} other {# mesi}}</months> di pausa…"
     },
     "MissedOut": {
       "intro": "Ti è sfuggito <title>{titleValue}</title>",

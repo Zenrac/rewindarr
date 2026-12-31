@@ -969,6 +969,12 @@
         "genre": {
           "label": "Género favorito"
         },
+        "genres": {
+          "label": "Géneros principales"
+        },
+        "animeTags": {
+          "label": "Etiquetas de anime principales"
+        },
         "binge": {
           "label": "Mayor maratón",
           "value": "{count, plural, one {# episodio} other {# episodios}}"
@@ -1020,7 +1026,7 @@
     },
     "Comeback": {
       "intro": "Volviste a <title>{titleValue}</title>",
-      "detail": "Tras <months>{monthsValue, plural, one {# mes} other {# meses}}</months> de pausa"
+      "detail": "Tras <months>{monthsValue, plural, one {# mes} other {# meses}}</months> de pausa…"
     },
     "MissedOut": {
       "intro": "Te perdiste <title>{titleValue}</title>",

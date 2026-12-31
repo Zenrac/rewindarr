@@ -25,11 +25,20 @@ export type AnimeShare = {
   share: number
 }
 
+export type AnimeTitleShare = AnimeShare & {
+  count: number
+  episodes: number
+  duration: number
+  titles: AnimeTitle[]
+}
+
 // From the user's shows and movies found on AniList
 export type AnimeStats = {
-  studios: AnimeShare[]
+  count: number
+  episodes: number
+  studios: AnimeTitleShare[]
   // AniList's names, translated by the story
-  sources: AnimeShare[]
+  sources: AnimeTitleShare[]
   tags: AnimeShare[]
   protagonists: { male: number; female: number } | null
   // How much of the time on shows was watched as they aired, null without any

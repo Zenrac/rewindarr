@@ -5,6 +5,7 @@ import { ItemRow } from '@/types/statsSource'
 export type SummaryTop = {
   type: 'show' | 'movie' | 'artist'
   item: ItemRow
+  rank?: number
 }
 
 // What the summary is called, with the period it covers: an edition's year,
@@ -20,6 +21,7 @@ export type SummaryHighlight =
   // The top percent of viewers by time, such as 5
   | { type: 'topPercent'; percent: number }
   | { type: 'genre'; name: string }
+  | { type: 'genres' | 'animeTags'; names: string[] }
   // The duration in seconds
   | { type: 'binge'; episodes: number; title: string; duration: number }
   | { type: 'streak'; days: number }
@@ -35,6 +37,7 @@ const NARROW_NO_BREAK_SPACE = '\u202f'
 const WORD_JOINER = '\u2060'
 // With the total time, they fill two rows
 const MAX_HIGHLIGHTS = 3
+const MAX_ANIME_HIGHLIGHTS = 4
 // The stat that earned a personality isn't repeated beside it
 const PERSONALITY_HIGHLIGHTS: Partial<
   Record<PersonalityType, SummaryHighlight['type']>
@@ -49,7 +52,16 @@ export function getSummaryTops({
   shows,
   movies,
   audio,
-}: Pick<UserRewind, 'shows' | 'movies' | 'audio'>): SummaryTop[] {
+  anime,
+}: Pick<UserRewind, 'shows' | 'movies' | 'audio' | 'anime'>): SummaryTop[] {
+  if (anime && shows.top.length > 0) {
+    return shows.top.slice(0, 3).map((item, index) => ({
+      type: 'show',
+      item,
+      rank: index + 1,
+    }))
+  }
+
   const tops = [
     { type: 'show' as const, item: shows.top[0] },
     { type: 'movie' as const, item: movies.top[0] },
@@ -104,22 +116,51 @@ export function getSummaryHighlights(
     | 'moments'
     | 'habits'
     | 'personality'
+    | 'anime'
   >,
 ): SummaryHighlight[] {
-  const { duration, genres, shows, movies, moments, habits, personality } =
-    rewind
+  const {
+    duration,
+    genres,
+    shows,
+    movies,
+    moments,
+    habits,
+    personality,
+    anime,
+  } = rewind
   // From whichever of shows and movies took more of the viewer's time
   const [topGenre] =
     (movies.duration_value ?? 0) > (shows.duration_value ?? 0)
       ? [...genres.movies, ...genres.shows]
       : [...genres.shows, ...genres.movies]
+  const topGenres = [
+    ...new Map(
+      ((movies.duration_value ?? 0) > (shows.duration_value ?? 0)
+        ? [...genres.movies, ...genres.shows]
+        : [...genres.shows, ...genres.movies]
+      ).map((genre) => [genre.name, genre.name]),
+    ).values(),
+  ].slice(0, 3)
   const peakMonth = moments.monthly?.months[moments.monthly.peakIndex]
   const skipped = personality && PERSONALITY_HIGHLIGHTS[personality.type]
   const highlights: (SummaryHighlight | null)[] = [
     duration.topPercent === null
       ? null
       : { type: 'topPercent', percent: duration.topPercent },
-    topGenre ? { type: 'genre', name: topGenre.name } : null,
+    anime
+      ? topGenres.length
+        ? { type: 'genres', names: topGenres }
+        : null
+      : topGenre
+        ? { type: 'genre', name: topGenre.name }
+        : null,
+    anime?.tags.length
+      ? {
+          type: 'animeTags',
+          names: anime.tags.slice(0, 3).map(({ name }) => name),
+        }
+      : null,
     moments.binge && {
       type: 'binge',
       episodes: moments.binge.episodes,
@@ -138,7 +179,7 @@ export function getSummaryHighlights(
       (highlight): highlight is SummaryHighlight =>
         !!highlight && highlight.type !== skipped,
     )
-    .slice(0, MAX_HIGHLIGHTS)
+    .slice(0, anime ? MAX_ANIME_HIGHLIGHTS : MAX_HIGHLIGHTS)
 }
 
 // Lowercase letters and digits joined by dashes, which any system takes, like

@@ -1,9 +1,9 @@
 import { RewindStory } from '@/types/rewind'
 import { BuildingOffice2Icon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
+import AnimeShares from '../AnimeShares'
 import RewindCat from '../RewindCat'
 import RewindStat from '../RewindStat'
-import TopGenres from '../TopGenres'
 
 export default function StoryStudios({ userRewind }: RewindStory) {
   const t = useTranslations('Rewind.Anime')
@@ -20,7 +20,7 @@ export default function StoryStudios({ userRewind }: RewindStory) {
         })}
       </p>
 
-      <TopGenres genres={studios} />
+      <AnimeShares shares={studios} server={userRewind.media_server} />
     </RewindStat>
   )
 }

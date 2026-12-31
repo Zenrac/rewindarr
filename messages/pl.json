@@ -969,6 +969,12 @@
         "genre": {
           "label": "Ulubiony gatunek"
         },
+        "genres": {
+          "label": "Najpopularniejsze gatunki"
+        },
+        "animeTags": {
+          "label": "Najpopularniejsze tagi anime"
+        },
         "binge": {
           "label": "Największy maraton",
           "value": "{count, plural, one {# odcinek} few {# odcinki} many {# odcinków} other {# odcinka}}"
@@ -1020,7 +1026,7 @@
     },
     "Comeback": {
       "intro": "Wielki powrót do <title>{titleValue}</title>",
-      "detail": "Przerwa trwała <months>{monthsValue, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}}</months>"
+      "detail": "Przerwa trwała <months>{monthsValue, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}}</months>…"
     },
     "MissedOut": {
       "intro": "Ominęło Cię <title>{titleValue}</title>",

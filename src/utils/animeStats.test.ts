@@ -73,17 +73,49 @@ describe('toAnimeMedia', () => {
 })
 
 describe('summarizeAnime', () => {
+  it('counts unique anime and episodes across repeated play entries', () => {
+    const stats = summarizeAnime(
+      [
+        { ...watched(1, 100), episodes: ['1', '2'] },
+        { ...watched(1, 100), episodes: ['2', '3'] },
+        { ...watched(2, 100, 'Another anime'), episodes: ['1'] },
+      ],
+      new Map([
+        [1, media()],
+        [2, media()],
+      ]),
+      2023,
+      0,
+    )
+
+    expect(stats).toMatchObject({ count: 2, episodes: 4 })
+  })
+
+  it('keeps every studio and source title for FitList to fit', () => {
+    const entries = Array.from({ length: 6 }, (_, index) =>
+      watched(index + 1, 100, `Anime ${index + 1}`),
+    )
+    const mediaById = new Map(
+      entries.map((entry) => [entry.anilistId, media()]),
+    )
+    const stats = summarizeAnime(entries, mediaById, 2023, 0)
+
+    expect(stats?.studios[0].titles).toHaveLength(6)
+    expect(stats?.sources[0].titles).toHaveLength(6)
+  })
+
   it('shares the time between studios, sources and seasons', () => {
     const stats = summarizeAnime(
       [watched(1, 300), watched(2, 100, 'Mushoku Tensei')],
       new Map([
-        [1, media()],
+        [1, media({ image: 'frieren.jpg' })],
         [
           2,
           media({
             source: 'LIGHT_NOVEL',
             season: 'WINTER',
             seasonYear: 2021,
+            image: 'mushoku.jpg',
             studios: [{ id: 2, name: 'Studio Bind' }],
           }),
         ],
@@ -93,13 +125,71 @@ describe('summarizeAnime', () => {
     )
 
     expect(stats).toEqual({
+      count: 2,
+      episodes: 0,
       studios: [
-        { name: 'MADHOUSE', share: 0.75 },
-        { name: 'Studio Bind', share: 0.25 },
+        {
+          name: 'MADHOUSE',
+          share: 0.75,
+          count: 1,
+          episodes: 0,
+          duration: 300,
+          titles: [
+            {
+              name: 'Frieren',
+              image: 'frieren.jpg',
+              duration: 300,
+              episodes: 0,
+            },
+          ],
+        },
+        {
+          name: 'Studio Bind',
+          share: 0.25,
+          count: 1,
+          episodes: 0,
+          duration: 100,
+          titles: [
+            {
+              name: 'Mushoku Tensei',
+              image: 'mushoku.jpg',
+              duration: 100,
+              episodes: 0,
+            },
+          ],
+        },
       ],
       sources: [
-        { name: 'MANGA', share: 0.75 },
-        { name: 'LIGHT_NOVEL', share: 0.25 },
+        {
+          name: 'MANGA',
+          share: 0.75,
+          count: 1,
+          episodes: 0,
+          duration: 300,
+          titles: [
+            {
+              name: 'Frieren',
+              image: 'frieren.jpg',
+              duration: 300,
+              episodes: 0,
+            },
+          ],
+        },
+        {
+          name: 'LIGHT_NOVEL',
+          share: 0.25,
+          count: 1,
+          episodes: 0,
+          duration: 100,
+          titles: [
+            {
+              name: 'Mushoku Tensei',
+              image: 'mushoku.jpg',
+              duration: 100,
+              episodes: 0,
+            },
+          ],
+        },
       ],
       tags: [],
       protagonists: null,

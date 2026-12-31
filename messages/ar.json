@@ -969,6 +969,12 @@
         "genre": {
           "label": "التصنيف الأفضل"
         },
+        "genres": {
+          "label": "أبرز الأنواع"
+        },
+        "animeTags": {
+          "label": "أبرز وسوم الأنمي"
+        },
         "binge": {
           "label": "أطول جلسة متواصلة",
           "value": "{count, plural, one {حلقة واحدة} two {حلقتان} few {# حلقات} many {# حلقة} other {# حلقة}}"
@@ -1020,7 +1026,7 @@
     },
     "Comeback": {
       "intro": "عدت إلى <title>{titleValue}</title>",
-      "detail": "بعد توقف دام <months>{monthsValue, plural, zero {# شهر} one {شهرًا واحدًا} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}}</months>"
+      "detail": "بعد توقف دام <months>{monthsValue, plural, zero {# شهر} one {شهرًا واحدًا} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}}</months>…"
     },
     "MissedOut": {
       "intro": "فاتك <title>{titleValue}</title>",

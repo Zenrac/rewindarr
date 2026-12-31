@@ -1,9 +1,9 @@
 import { RewindStory } from '@/types/rewind'
 import { BookOpenIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
+import AnimeShares from '../AnimeShares'
 import RewindCat from '../RewindCat'
 import RewindStat from '../RewindStat'
-import TopGenres from '../TopGenres'
 
 export default function StorySourceMaterial({ userRewind }: RewindStory) {
   const t = useTranslations('Rewind.Anime')
@@ -19,13 +19,14 @@ export default function StorySourceMaterial({ userRewind }: RewindStory) {
         })}
       </p>
 
-      <TopGenres
-        genres={sources.map(({ name, share }) => ({
-          name: t.has(`sourceNames.${name}`)
-            ? t(`sourceNames.${name}`)
+      <AnimeShares
+        shares={sources.map((source) => ({
+          ...source,
+          name: t.has(`sourceNames.${source.name}`)
+            ? t(`sourceNames.${source.name}`)
             : t('sourceNames.OTHER'),
-          share,
         }))}
+        server={userRewind.media_server}
       />
     </RewindStat>
   )

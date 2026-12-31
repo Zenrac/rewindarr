@@ -1,7 +1,5 @@
-import AppIcon from '@/components/AppIcon'
 import Avatar from '@/components/Avatar'
 import PosterImage from '@/components/PosterImage'
-import { APP_NAME } from '@/utils/constants'
 import clsx from 'clsx'
 import { Ref } from 'react'
 import SummaryStatList from './SummaryStatList'
@@ -69,8 +67,11 @@ export default function SummaryImage({ summary, ref }: Props) {
 
       {tops.length > 0 && (
         <ul className='flex justify-center gap-3'>
-          {tops.map(({ type, label, item, srcs }) => (
-            <li key={type} className={tops.length > 2 ? 'w-24' : 'w-28'}>
+          {tops.map(({ type, rank, label, item, srcs }) => (
+            <li
+              key={`${type}-${rank ?? 'top'}`}
+              className={tops.length > 2 ? 'w-24' : 'w-28'}
+            >
               <div className='relative aspect-2/3 overflow-hidden rounded-md'>
                 <PosterImage
                   srcs={srcs}
@@ -90,12 +91,8 @@ export default function SummaryImage({ summary, ref }: Props) {
       <SummaryStatList
         stats={summary.stats}
         className='rounded-2xl border border-white/10 bg-white/6'
+        itemsClassName='whitespace-nowrap text-ellipsis text-xs'
       />
-
-      <p className='flex items-center justify-center gap-1.5 text-xs font-semibold text-neutral-400'>
-        <AppIcon className='size-4' preload />
-        {APP_NAME}
-      </p>
     </div>
   )
 }
