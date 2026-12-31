@@ -36,6 +36,7 @@ import StoryHabitsDay from './Stories/HabitsDay'
 import StoryHabitsHour from './Stories/HabitsHour'
 import StoryJustOneEpisode from './Stories/JustOneEpisode'
 import StoryLanguages from './Stories/Languages'
+import StoryLateNight from './Stories/LateNight'
 import StoryLibraries from './Stories/Libraries'
 import StoryMissedOut from './Stories/MissedOut'
 import StoryMonths from './Stories/Months'
@@ -49,6 +50,7 @@ import StoryPersonality from './Stories/Personality'
 import StoryPlatform from './Stories/Platform'
 import StoryRequests from './Stories/Requests'
 import StoryRequestsReach from './Stories/RequestsReach'
+import StoryRewatchedShows from './Stories/RewatchedShows'
 import StoryServerYear from './Stories/ServerYear'
 import StoryShows from './Stories/Shows'
 import StoryShowsActors from './Stories/ShowsActors'
@@ -350,6 +352,9 @@ function getStories(
     ...(userRewind.habits.peakHour !== null
       ? [createStory('habits_hour', StoryHabitsHour)]
       : []),
+    ...(userRewind.moments.lateNight
+      ? [createStory('late_night', StoryLateNight)]
+      : []),
     ...(userRewind.playback.platforms.length
       ? [createStory('platform', StoryPlatform)]
       : []),
@@ -359,6 +364,9 @@ function getStories(
       : []),
     ...(userRewind.titleMoments.comfortWatch
       ? [createStory('comfort_watch', StoryComfortWatch)]
+      : []),
+    ...(userRewind.titleMoments.rewatchedShows
+      ? [createStory('rewatched_shows', StoryRewatchedShows)]
       : []),
     ...(userRewind.titleMoments.timeTravel
       ? [createStory('time_travel', StoryTimeTravel)]

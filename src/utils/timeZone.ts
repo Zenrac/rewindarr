@@ -70,6 +70,28 @@ export function toDayNumber(dateKey: string): number {
   return Date.parse(dateKey) / DAY
 }
 
+// Reads the minutes since midnight of a time in the timezone, or in the
+// server's without one. The formatter is made once, as it's used for every
+// play.
+export function createMinuteOfDayReader(
+  timeZone?: string,
+): (time: number) => number {
+  const format = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hour: 'numeric',
+    minute: 'numeric',
+    hourCycle: 'h23',
+  })
+
+  return (time) => {
+    const parts = Object.fromEntries(
+      format.formatToParts(time).map(({ type, value }) => [type, value]),
+    )
+
+    return Number(parts.hour) * 60 + Number(parts.minute)
+  }
+}
+
 const CALENDAR_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
 
 // Whether `value` is a real YYYY-MM-DD calendar date (and past year 99 so

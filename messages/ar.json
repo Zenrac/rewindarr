@@ -326,6 +326,7 @@
         "audio": "الموسيقى",
         "audio_top": "أفضل الفنانين",
         "comfort_watch": "المشاهدة المريحة",
+        "rewatched_shows": "مسلسلات أعدت مشاهدتها",
         "time_travel": "السفر عبر الزمن",
         "discoveries": "الاكتشافات",
         "just_one_episode": "حلقة أو حلقتان فقط",
@@ -333,6 +334,7 @@
         "biggest_day": "اليوم الأكثر نشاطًا",
         "habits_day": "اليوم المفضل",
         "habits_hour": "الساعة المفضلة",
+        "late_night": "سهرة متأخرة",
         "taste_match": "تطابق الذوق",
         "only_you": "لك وحدك",
         "users_top": "أكثر المستخدمين نشاطًا",
@@ -719,6 +721,15 @@
     "TimeTravel": {
       "decade": "قضيت <share>{shareValue, number, percent}</share> من وقت مشاهدتك مع أعمال <decade>عقد {decadeValue}</decade>",
       "oldest": "أبعد ما عدت إليه كان عام <year>{yearValue}</year>، مع <title>{titleValue}</title>"
+    },
+    "LateNight": {
+      "intro": "بدأت <night>أطول سهرة</night> لك في <date>{dateValue}</date>",
+      "detail": "في <time>{timeValue}</time> كنت لا تزال تشاهد <title>{titleValue}</title>",
+      "nights": "تجاوزت الواحدة بعد منتصف الليل في <count>{countValue, plural, zero {# ليلة} one {ليلة واحدة} two {ليلتين} few {# ليالٍ} many {# ليلة} other {# ليلة}}</count>"
+    },
+    "RewatchedShows": {
+      "intro": "<again>أعدت مشاهدة</again> <count>{countValue, plural, zero {# حلقة} one {حلقة واحدة} two {حلقتين} few {# حلقات} many {# حلقة} other {# حلقة}}</count>",
+      "episodes": "{count, plural, zero {# حلقة معادة} one {حلقة واحدة معادة} two {حلقتان معادتان} few {# حلقات معادة} many {# حلقة معادة} other {# حلقة معادة}}"
     },
     "JustOneEpisode": {
       "intro": "<count>{countValue, plural, zero {# مسلسل} one {مسلسل واحد} two {مسلسلان} few {# مسلسلات} many {# مسلسلًا} other {# مسلسل}}</count> بقي في مرحلة التجربة بعد حلقة أو حلقتين.",

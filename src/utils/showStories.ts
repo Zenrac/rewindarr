@@ -142,22 +142,23 @@ export function findComeback(
 }
 
 // The movie or show the most other users watched in the period, among those
-// the user never started. Takes all of the server's plays, so anything the
-// user ever played is left out.
+// the user never started. Takes all of the server's plays and all of the
+// user's, as an excluded user's plays aren't among the server's.
 export function findMissedTitle(
   serverPlays: HistoryPlay[],
-  userId: string,
+  userPlays: HistoryPlay[],
   since: string,
   minPercent: number,
   excludedUserIds: string[] = [],
 ): { play: HistoryPlay; viewers: number } | null {
   const periodStart = new Date(since).getTime()
+  const ownIds = new Set(userPlays.map((play) => play.id))
   const titles = groupPlays(
-    serverPlays.filter(
+    uniqBy([...userPlays, ...serverPlays], 'id').filter(
       (play) => play.mediaType === 'movie' || play.mediaType === 'episode',
     ),
   ).flatMap((group) => {
-    if (group.some((play) => play.userId === userId)) {
+    if (group.some((play) => ownIds.has(play.id))) {
       return []
     }
 

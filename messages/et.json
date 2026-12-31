@@ -326,6 +326,7 @@
         "audio": "Muusika",
         "audio_top": "Lemmikartistid",
         "comfort_watch": "Korduvalt vaadatud lemmik",
+        "rewatched_shows": "Uuesti vaadatud sarjad",
         "time_travel": "Ajarännak",
         "discoveries": "Avastused",
         "just_one_episode": "Vaid üks või kaks jagu",
@@ -333,6 +334,7 @@
         "biggest_day": "Suurim päev",
         "habits_day": "Lemmikpäev",
         "habits_hour": "Lemmikkellaaeg",
+        "late_night": "Pikk öö",
         "taste_match": "Sarnaseim maitse",
         "only_you": "Ainult sinu",
         "users_top": "Kasutajate edetabel",
@@ -719,6 +721,15 @@
     "TimeTravel": {
       "decade": "Veetsid <share>{shareValue, number, percent}</share> oma vaatamisajast <decade>{decadeValue}. aastatel</decade>",
       "oldest": "Kõige kaugemale minevikku viis sind <title>{titleValue}</title> aastast <year>{yearValue}</year>"
+    },
+    "LateNight": {
+      "intro": "Sinu <night>pikim öö</night> algas <date>{dateValue}</date>",
+      "detail": "Kell <time>{timeValue}</time> vaatasid ikka veel: <title>{titleValue}</title>",
+      "nights": "Üle kella 1 öösel olid üleval <count>{countValue, plural, one {# ööl} other {# ööl}}</count>"
+    },
+    "RewatchedShows": {
+      "intro": "Sa <again>vaatasid uuesti</again> <count>{countValue, plural, one {# jagu} other {# jagu}}</count>",
+      "episodes": "{count, plural, one {# jagu uuesti vaadatud} other {# jagu uuesti vaadatud}}"
     },
     "JustOneEpisode": {
       "intro": "<count>{countValue, plural, one {# sari jäi} other {# sarja jäid}}</count> pärast üht või kaht jagu proovimise tasemele.",

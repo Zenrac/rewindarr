@@ -326,6 +326,7 @@
         "audio": "Música",
         "audio_top": "Top de artistas",
         "comfort_watch": "Título reconfortante",
+        "rewatched_shows": "Series revisitadas",
         "time_travel": "Viaje en el tiempo",
         "discoveries": "Descubrimientos",
         "just_one_episode": "Solo uno o dos episodios",
@@ -333,6 +334,7 @@
         "biggest_day": "Día más intenso",
         "habits_day": "Día favorito",
         "habits_hour": "Hora favorita",
+        "late_night": "Noche en vela",
         "taste_match": "Gustos en común",
         "only_you": "Solo tuyos",
         "users_top": "Top de usuarios",
@@ -719,6 +721,15 @@
     "TimeTravel": {
       "decade": "Pasaste el <share>{shareValue, number, percent}</share> de tu tiempo en <decade>la década de {decadeValue}</decade>",
       "oldest": "Lo más lejos que viajaste fue a <year>{yearValue}</year>, con <title>{titleValue}</title>"
+    },
+    "LateNight": {
+      "intro": "Tu <night>noche más larga</night> empezó el <date>{dateValue}</date>",
+      "detail": "A las <time>{timeValue}</time> seguías viendo <title>{titleValue}</title>",
+      "nights": "Pasaste de la 1 de la madrugada en <count>{countValue, plural, one {# noche} other {# noches}}</count>"
+    },
+    "RewatchedShows": {
+      "intro": "Has <again>vuelto a ver</again> <count>{countValue, plural, one {# episodio} other {# episodios}}</count>",
+      "episodes": "{count, plural, one {# episodio repetido} other {# episodios repetidos}}"
     },
     "JustOneEpisode": {
       "intro": "<count>{countValue, plural, one {# serie se quedó} other {# series se quedaron}}</count> en fase de prueba después de uno o dos episodios.",

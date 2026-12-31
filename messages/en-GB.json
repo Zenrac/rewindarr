@@ -326,6 +326,7 @@
         "audio": "Music",
         "audio_top": "Top artists",
         "comfort_watch": "Comfort watch",
+        "rewatched_shows": "Rewatched shows",
         "time_travel": "Time travel",
         "discoveries": "Discoveries",
         "just_one_episode": "Just one episode",
@@ -333,6 +334,7 @@
         "biggest_day": "Biggest day",
         "habits_day": "Favourite day",
         "habits_hour": "Favourite hour",
+        "late_night": "Late night",
         "taste_match": "Taste match",
         "only_you": "Yours alone",
         "users_top": "Top users",
@@ -719,6 +721,15 @@
     "TimeTravel": {
       "decade": "You spent <share>{shareValue, number, percent}</share> of your watch time in <decade>the {decadeValue}s</decade>",
       "oldest": "The furthest back you went was <year>{yearValue}</year>, with <title>{titleValue}</title>"
+    },
+    "LateNight": {
+      "intro": "Your <night>latest night</night> began on <date>{dateValue}</date>",
+      "detail": "At <time>{timeValue}</time>, you were still watching <title>{titleValue}</title>",
+      "nights": "You were up past 1 am on <count>{countValue, plural, one {# night} other {# nights}}</count>"
+    },
+    "RewatchedShows": {
+      "intro": "You <again>watched again</again> <count>{countValue, plural, one {# episode} other {# episodes}}</count>",
+      "episodes": "{count, plural, one {# episode watched again} other {# episodes watched again}}"
     },
     "JustOneEpisode": {
       "intro": "<count>{countValue, plural, one {# show remained} other {# shows remained}}</count> at the trial stage after one or two episodes.",

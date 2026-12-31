@@ -44,6 +44,13 @@ export type TitleMoments = {
     // How far the user got, from 0 to 1
     percent: number
   } | null
+  // The shows the user watched the most episodes again of in the period.
+  // Null until the whole history has been read, or without enough.
+  rewatchedShows: {
+    // Episodes watched again, of every show
+    episodes: number
+    shows: { card: TitleCard; episodes: number }[]
+  } | null
   // Series first tried this period, with only one or two counted episodes
   // and at least two weeks without another counted episode
   justOneEpisode: {

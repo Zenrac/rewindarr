@@ -1,7 +1,10 @@
 import type { HistoryPlay } from '@/types/statsSource'
 import { describe, expect, it } from 'vitest'
-import { findComeback, findMissedTitle } from './showStories'
-import { findTrendsetterShows } from './showStories'
+import {
+  findComeback,
+  findMissedTitle,
+  findTrendsetterShows,
+} from './showStories'
 
 const SINCE = '2026-01-01'
 
@@ -134,20 +137,18 @@ describe('findComeback', () => {
 
 describe('findMissedTitle', () => {
   const others = [play('a', '2026-02-01', 1), play('b', '2026-02-02', 1)]
+  const own = play('me', '2024-01-01', 1)
 
   it('takes a title others watched and the user never started', () => {
-    expect(findMissedTitle(others, 'me', SINCE, 50)?.viewers).toBe(2)
+    expect(findMissedTitle(others, [], SINCE, 50)?.viewers).toBe(2)
   })
 
   it('leaves out a title the user ever played, or one viewer watched', () => {
-    expect(
-      findMissedTitle(
-        [...others, play('me', '2024-01-01', 1)],
-        'me',
-        SINCE,
-        50,
-      ),
-    ).toBeNull()
-    expect(findMissedTitle(others, 'me', SINCE, 50, ['a'])).toBeNull()
+    expect(findMissedTitle([...others, own], [own], SINCE, 50)).toBeNull()
+    expect(findMissedTitle(others, [], SINCE, 50, ['a'])).toBeNull()
+  })
+
+  it("leaves out what an excluded user played, which the server's plays lack", () => {
+    expect(findMissedTitle(others, [own], SINCE, 50, ['me'])).toBeNull()
   })
 })

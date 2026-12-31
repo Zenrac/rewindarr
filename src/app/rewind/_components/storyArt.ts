@@ -387,6 +387,10 @@ function getStoryTitle(
       return getMusicTitle(userRewind)
     case 'comfort_watch':
       return titleMoments.comfortWatch?.item
+    case 'rewatched_shows':
+      return titleMoments.rewatchedShows?.shows[0]?.card.item
+    case 'late_night':
+      return moments.lateNight?.item
     case 'time_travel':
       return titleMoments.timeTravel?.oldest.item
     case 'discoveries':

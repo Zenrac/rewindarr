@@ -17,6 +17,8 @@ export const BINGE_SHOW_STEP = 2
 // song waits for it
 export const TITLE_STEPS = {
   comfortWatch: 1,
+  rewatchedShows: 1,
+  lateNight: 1,
   timeTravel: 1,
   discovery: 1,
   onlyYou: 2,
@@ -31,6 +33,8 @@ export type TitleSlot = keyof typeof TITLE_STEPS
 // The titles each story names
 export const STORY_TITLES: Partial<Record<RewindStoryId, TitleSlot[]>> = {
   comfort_watch: ['comfortWatch'],
+  rewatched_shows: ['rewatchedShows'],
+  late_night: ['lateNight'],
   time_travel: ['timeTravel'],
   discoveries: ['discovery'],
   only_you: ['onlyYou'],

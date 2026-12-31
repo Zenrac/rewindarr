@@ -3,7 +3,7 @@ import { HistoryPlay, ItemRow } from '@/types/statsSource'
 import { groupBy, max, maxBy, min, orderBy, sumBy, uniq } from 'lodash'
 import { isSameBinge } from './binges'
 import { getItemTotals, groupPlays, isCountedPlay } from './playStats'
-import { toDateKey, toDayNumber } from './timeZone'
+import { createMinuteOfDayReader, toDateKey, toDayNumber } from './timeZone'
 
 // Below these, a moment is too small to be worth a story
 const MIN_CHART_MONTHS = 3
@@ -13,6 +13,12 @@ const MIN_STREAK_DAYS = 3
 // The biggest day has room for this many posters: three rows on phones, two
 // on wider screens
 const MAX_DAY_POSTERS = 12
+// A night is the plays started between these, in minutes since midnight
+const NIGHT_START = 18 * 60
+const NIGHT_END = 5 * 60
+// Still watching at this time makes it a late one
+const LATE_NIGHT = 1 * 60
+const DAY_MINUTES = 24 * 60
 
 export type MonthDuration = {
   // YYYY-MM
@@ -64,8 +70,23 @@ export type Streak = {
   days: number
 }
 
+// The night the user stayed up the latest
+export type LateNight = {
+  // YYYY-MM-DD, the evening the night began
+  date: string
+  // When the last play ended, in minutes since midnight
+  endMinutes: number
+  // The show for an episode
+  title: string
+  // How many nights of the period went that late
+  nights: number
+}
+
 // Each null when it's too small to show
 export type RewindMoments = {
+  lateNight:
+    | (LateNight & { item: ItemRow | null; type: 'movie' | 'show' })
+    | null
   monthly: MonthlyDurations | null
   binge: (Binge & { item: ItemRow | null }) | null
   biggestDay: BiggestDay<DayTitle & { item: ItemRow | null }> | null
@@ -255,6 +276,62 @@ export function getLongestStreak(
   return longest && longest.days >= MIN_STREAK_DAYS ? longest : null
 }
 
+// The movie or episode that ended the furthest into a night. A play's end is
+// its start and the time watched, as pauses aren't known. The latest wins a
+// tie.
+export function getLateNight(
+  plays: Play[],
+  minPlayPercent: number,
+  timeZone?: string,
+): (LateNight & { play: Play }) | null {
+  const getMinute = createMinuteOfDayReader(timeZone)
+  const halfDay = DAY_MINUTES / 2
+  // Counted from noon, so the hours after midnight come after the evening's
+  const lateEnd = LATE_NIGHT + halfDay
+  const latePlays = plays.flatMap((play) => {
+    if (
+      (play.mediaType !== 'movie' && play.mediaType !== 'episode') ||
+      !isCountedPlay(play, minPlayPercent)
+    ) {
+      return []
+    }
+
+    const start = getMinute(play.startedAt)
+
+    if (start >= NIGHT_END && start < NIGHT_START) {
+      return []
+    }
+
+    const end =
+      ((start + halfDay) % DAY_MINUTES) + Math.floor(play.durationMs / 60_000)
+
+    return end >= lateEnd
+      ? [
+          {
+            play,
+            end,
+            date: toDateKey(play.startedAt - halfDay * 60_000, timeZone),
+          },
+        ]
+      : []
+  })
+  const [latest] = orderBy(
+    latePlays,
+    ['end', ({ play }) => play.startedAt],
+    ['desc', 'desc'],
+  )
+
+  return latest
+    ? {
+        date: latest.date,
+        endMinutes: (latest.end + halfDay) % DAY_MINUTES,
+        title: getTitle(latest.play),
+        nights: uniq(latePlays.map(({ date }) => date)).length,
+        play: latest.play,
+      }
+    : null
+}
+
 type MomentsOptions = {
   // The start of the period
   since: string
@@ -285,7 +362,8 @@ export async function getRewindMoments(
 
   const binge = getBiggestBinge(plays, minPlayPercent, timeZone)
   const biggestDay = getBiggestDay(plays, timeZone)
-  const [bingeItem, dayItems] = await Promise.all([
+  const lateNight = getLateNight(plays, minPlayPercent, timeZone)
+  const [bingeItem, dayItems, lateItem] = await Promise.all([
     // The card is looked up from one play, so its watch time and plays are
     // the user's for the show in the period, as in the top lists
     binge &&
@@ -299,9 +377,18 @@ export async function getRewindMoments(
         return item && { ...item, ...getItemTotals(showPlays, minPlayPercent) }
       }),
     Promise.all(biggestDay?.titles.map(({ play }) => getItem(play)) ?? []),
+    lateNight && getItem(lateNight.play),
   ])
 
   return {
+    lateNight: lateNight && {
+      date: lateNight.date,
+      endMinutes: lateNight.endMinutes,
+      title: lateNight.title,
+      nights: lateNight.nights,
+      type: lateNight.play.mediaType === 'movie' ? 'movie' : 'show',
+      item: lateItem,
+    },
     monthly: getMonthlyDurations(plays, since, until, timeZone),
     binge: binge && {
       date: binge.date,

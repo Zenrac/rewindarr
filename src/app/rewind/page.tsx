@@ -595,7 +595,7 @@ async function getRewind(
   const readMissedOut = async () => {
     if (
       isOthersHidden ||
-      !hasFirstPlayTotals ||
+      !allPlays ||
       settings.rewind.hiddenStories.includes('missed_out')
     ) {
       return null
@@ -603,7 +603,7 @@ async function getRewind(
 
     const missed = findMissedTitle(
       await getServerHistory(),
-      user.id,
+      allPlays,
       since,
       settings.general.minPlayPercent,
       settings.general.excludedUsers,
@@ -909,6 +909,13 @@ async function getRewind(
     },
     titleThemes: {
       comfortWatch: getCardMusic(titles.comfortWatch),
+      rewatchedShows: getCardMusic(titles.rewatchedShows?.shows[0]?.card),
+      lateNight: getCardMusic(
+        userRewind.moments.lateNight?.item && {
+          type: userRewind.moments.lateNight.type,
+          item: userRewind.moments.lateNight.item,
+        },
+      ),
       timeTravel: getCardMusic(titles.timeTravel?.oldest),
       discovery: getCardMusic(titles.discoveries?.top),
       onlyYou: getCardMusic(toCard(socialMoments.onlyYou?.item)),

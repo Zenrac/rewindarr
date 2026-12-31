@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   getBiggestBinge,
   getBiggestDay,
+  getLateNight,
   getLongestStreak,
   getMonthlyDurations,
   getRewindMoments,
@@ -413,6 +414,50 @@ describe('getLongestStreak', () => {
   })
 })
 
+describe('getLateNight', () => {
+  it('takes the play that ended the latest into a night', () => {
+    const night = getLateNight(
+      [
+        episode('2026-03-01T23:30:00Z', { durationMs: 2 * HOUR }),
+        episode('2026-03-05T03:00:00Z', { showTitle: 'Frieren' }),
+        play('2026-03-10T20:00:00Z'),
+      ],
+      MIN_PERCENT,
+      'UTC',
+    )
+
+    expect(night).toMatchObject({
+      date: '2026-03-04',
+      endMinutes: 4 * 60,
+      title: 'Frieren',
+      nights: 2,
+    })
+  })
+
+  it('reads the hours in the time zone', () => {
+    const plays = [play('2026-03-01T17:00:00Z')]
+
+    expect(getLateNight(plays, MIN_PERCENT, 'UTC')).toBeNull()
+    expect(getLateNight(plays, MIN_PERCENT, 'Asia/Tokyo')).toMatchObject({
+      date: '2026-03-01',
+      endMinutes: 3 * 60,
+    })
+  })
+
+  it('leaves out daytime plays, and plays that do not count', () => {
+    expect(
+      getLateNight(
+        [
+          play('2026-03-01T06:00:00Z', { durationMs: 20 * HOUR }),
+          play('2026-03-02T02:00:00Z', { percentComplete: 10 }),
+        ],
+        MIN_PERCENT,
+        'UTC',
+      ),
+    ).toBeNull()
+  })
+})
+
 describe('getRewindMoments', () => {
   const binge = ['18', '19', '20'].map((hour) =>
     episode(`2026-03-14T${hour}:00:00Z`),
@@ -498,6 +543,7 @@ describe('getRewindMoments', () => {
     await expect(
       getRewindMoments([], { ...options, getPlayItem: vi.fn() }),
     ).resolves.toEqual({
+      lateNight: null,
       monthly: null,
       binge: null,
       biggestDay: null,

@@ -10,6 +10,7 @@ import {
   getComfortWatch,
   getDiscoveries,
   getGaveUp,
+  getRewatchedShows,
   getTriedShows,
   isSeenInFull,
   getTimeTravel,
@@ -452,6 +453,44 @@ describe('getGaveUp', () => {
   })
 })
 
+describe('getRewatchedShows', () => {
+  const season = (id: string, date: string, show: string, count = 3) =>
+    Array.from({ length: count }, (_, i) =>
+      episode(`${id}-${i}`, date, show, [1, i + 1]),
+    )
+
+  it('counts the episodes watched again in the period, once each', () => {
+    const old = season('old', '2025-01-01', 'Frieren', 4)
+    const again = [
+      ...season('again', '2026-02-01', 'Frieren', 4),
+      ...season('third', '2026-03-01', 'Frieren', 4),
+    ]
+    const result = getRewatchedShows(again, [...old, ...again], MIN_PERCENT)
+
+    expect(result?.episodes).toBe(4)
+    expect(result?.shows.map(({ episodes }) => episodes)).toEqual([4])
+  })
+
+  it('counts a second watch within the period', () => {
+    const plays = [
+      ...season('first', '2026-02-01', 'Frieren'),
+      ...season('second', '2026-03-01', 'Frieren'),
+    ]
+
+    expect(getRewatchedShows(plays, plays, MIN_PERCENT)?.episodes).toBe(3)
+  })
+
+  it('leaves out first watches, and rewatches before the period', () => {
+    const old = [
+      ...season('old', '2024-01-01', 'Frieren'),
+      ...season('old-again', '2025-01-01', 'Frieren'),
+    ]
+    const fresh = season('new', '2026-02-01', 'Severance')
+
+    expect(getRewatchedShows(fresh, [...old, ...fresh], MIN_PERCENT)).toBeNull()
+  })
+})
+
 describe('getTriedShows', () => {
   it('counts distinct counted episodes and leaves only recent first tries out', () => {
     const plays = [
@@ -631,6 +670,48 @@ describe('getTitleMoments', () => {
       rest: [],
       more: 0,
     })
+  })
+
+  it('looks up no more tried shows than the story shows', async () => {
+    const getShowTmdbId = vi.fn().mockResolvedValue(null)
+
+    vi.mocked(getStatsSource).mockReturnValue({
+      getShowTmdbId,
+      getPlayItem: vi.fn(async (play: Play) => ({
+        ...EMPTY_ROW,
+        title: play.showTitle ?? play.title,
+      })),
+    } as unknown as ReturnType<typeof getStatsSource>)
+
+    const plays = Array.from({ length: 30 }, (_, i) =>
+      episode(`trial-${i}`, '2026-03-01', `Trial ${i}`, [1, 1]),
+    )
+    const moments = await getTitleMoments(
+      plays,
+      plays,
+      new Date(NOW + 1).toISOString(),
+    )
+
+    expect(getShowTmdbId).toHaveBeenCalledTimes(20)
+    expect(moments.justOneEpisode).toMatchObject({ count: 30, more: 26 })
+  })
+
+  it('leaves out the stories whose cards cannot be looked up', async () => {
+    vi.mocked(getStatsSource).mockReturnValue({
+      getShowTmdbId: vi.fn().mockResolvedValue(null),
+      getPlayItem: vi.fn().mockRejectedValue(new Error('down')),
+    } as unknown as ReturnType<typeof getStatsSource>)
+
+    const pilot = episode('pilot', '2026-03-01', 'The Pilot', [1, 1])
+    const again = episode('again', '2026-03-02', 'The Pilot', [1, 1])
+    const moments = await getTitleMoments(
+      [pilot, again],
+      [pilot, again],
+      new Date(NOW + 1).toISOString(),
+    )
+
+    expect(moments.comfortWatch).toBeNull()
+    expect(moments.justOneEpisode).toBeNull()
   })
 
   it('keeps tried-show cards after the four detailed entries for the poster row', async () => {

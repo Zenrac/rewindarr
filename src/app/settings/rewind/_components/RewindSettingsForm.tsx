@@ -42,6 +42,8 @@ import {
   UserGroupIcon,
   ArrowUturnLeftIcon,
   EyeSlashIcon,
+  ArrowPathIcon,
+  MoonIcon,
 } from '@heroicons/react/24/outline'
 import { useFormatter, useTranslations } from 'next-intl'
 import Link from 'next/link'
@@ -102,6 +104,8 @@ const STORY_ICONS: Record<
   time_travel: ClockIcon,
   discoveries: SparklesIcon,
   just_one_episode: PlayIcon,
+  rewatched_shows: ArrowPathIcon,
+  late_night: MoonIcon,
   comeback: ArrowUturnLeftIcon,
   binge: ForwardIcon,
   biggest_day: CalendarIcon,

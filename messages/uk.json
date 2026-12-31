@@ -326,6 +326,7 @@
         "audio": "Музика",
         "audio_top": "Улюблені виконавці",
         "comfort_watch": "До чого ви поверталися",
+        "rewatched_shows": "Переглянуті знову серіали",
         "time_travel": "Подорож у часі",
         "discoveries": "Відкриття",
         "just_one_episode": "Лише одна чи дві серії",
@@ -333,6 +334,7 @@
         "biggest_day": "Рекорд дня",
         "habits_day": "Улюблений день",
         "habits_hour": "Улюблена година",
+        "late_night": "Безсонна ніч",
         "taste_match": "Спільні смаки",
         "only_you": "Тільки ви",
         "users_top": "Найактивніші користувачі",
@@ -719,6 +721,15 @@
     "TimeTravel": {
       "decade": "На твори <decade>{decadeValue}-х</decade> припало <share>{shareValue, number, percent}</share> часу перегляду",
       "oldest": "Найдавніша зупинка — <year>{yearValue} рік</year> із <title>«{titleValue}»</title>"
+    },
+    "LateNight": {
+      "intro": "Ваша <night>найдовша ніч</night> почалася <date>{dateValue}</date>",
+      "detail": "О <time>{timeValue}</time> ви ще дивилися <title>{titleValue}</title>",
+      "nights": "Після 1 ночі ви не спали: <count>{countValue, plural, one {# ніч} few {# ночі} many {# ночей} other {# ночі}}</count>"
+    },
+    "RewatchedShows": {
+      "intro": "Ви <again>переглянули знову</again> <count>{countValue, plural, one {# серію} few {# серії} many {# серій} other {# серії}}</count>",
+      "episodes": "{count, plural, one {# серія знову} few {# серії знову} many {# серій знову} other {# серії знову}}"
     },
     "JustOneEpisode": {
       "intro": "<count>{countValue, plural, one {# серіал залишився} few {# серіали залишилися} many {# серіалів залишилося} other {# серіалу залишилося}}</count> на етапі проби після однієї чи двох серій.",

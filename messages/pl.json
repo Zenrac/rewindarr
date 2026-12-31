@@ -326,6 +326,7 @@
         "audio": "Muzyka",
         "audio_top": "Najczęściej słuchani wykonawcy",
         "comfort_watch": "Tytuły, do których wracasz",
+        "rewatched_shows": "Obejrzane ponownie seriale",
         "time_travel": "Podróż w czasie",
         "discoveries": "Odkrycia",
         "just_one_episode": "Jeden lub dwa odcinki",
@@ -333,6 +334,7 @@
         "biggest_day": "Najaktywniejszy dzień",
         "habits_day": "Ulubiony dzień tygodnia",
         "habits_hour": "Ulubiona pora dnia",
+        "late_night": "Zarwana noc",
         "taste_match": "Podobne gusta",
         "only_you": "Tylko u Ciebie",
         "users_top": "Najaktywniejsi użytkownicy",
@@ -719,6 +721,15 @@
     "TimeTravel": {
       "decade": "<share>{shareValue, number, percent}</share> twojego czasu oglądania przypada na <decade>dekadę od {decadeValue} roku</decade>",
       "oldest": "Najdalej w przeszłość przenosi cię tytuł <title>{titleValue}</title> z <year>{yearValue} roku</year>"
+    },
+    "LateNight": {
+      "intro": "Twoja <night>najdłuższa noc</night> zaczęła się <date>{dateValue}</date>",
+      "detail": "O <time>{timeValue}</time> wciąż trwał seans: <title>{titleValue}</title>",
+      "nights": "Po 1 w nocy: <count>{countValue, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}</count>"
+    },
+    "RewatchedShows": {
+      "intro": "<again>Ponownie</again> obejrzane: <count>{countValue, plural, one {# odcinek} few {# odcinki} many {# odcinków} other {# odcinka}}</count>",
+      "episodes": "{count, plural, one {# odcinek ponownie} few {# odcinki ponownie} many {# odcinków ponownie} other {# odcinka ponownie}}"
     },
     "JustOneEpisode": {
       "intro": "<count>{countValue, plural, one {# serial pozostał} few {# seriale pozostały} many {# seriali pozostało} other {# serialu pozostało}}</count> na etapie próby po jednym lub dwóch odcinkach.",

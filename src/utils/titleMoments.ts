@@ -33,6 +33,9 @@ export const GAVE_UP_AFTER_MS = 14 * 24 * 60 * 60 * 1000
 const MAX_TRIED_SHOWS = 4
 // More posters than a line holds would be looked up for nothing
 const MAX_TRIED_POSTERS = 16
+// Fewer episodes watched again don't make it a show the user went back to
+const MIN_REWATCHED_EPISODES = 2
+const MAX_REWATCHED_SHOWS = 3
 
 export type ComfortWatch = {
   // The newest play of it, for its card
@@ -383,6 +386,53 @@ export function getGaveUp(
   return top ? { play: top.play, percent: top.percent / 100 } : null
 }
 
+// The shows with the most episodes the user watched again in the period. A
+// watch is again when the episode was watched before it, in the period or
+// before. Takes the plays in the period, and all of them up to its end.
+export function getRewatchedShows(
+  plays: Play[],
+  allPlays: Play[],
+  minPercent: number,
+): { episodes: number; shows: { play: Play; episodes: number }[] } | null {
+  const periodIds = new Set(plays.map((play) => play.id))
+  const shows = groupPlays(ofType(allPlays, 'episode')).flatMap((group) => {
+    const rewatched = Object.values(
+      groupBy(group, getTriedShowEpisodeKey),
+    ).flatMap((episodePlays) => {
+      const before = episodePlays.filter((play) => !periodIds.has(play.id))
+      const watches = getWatchCount(episodePlays, minPercent)
+      // The first watch of all isn't one again
+      const earlier = Math.max(getWatchCount(before, minPercent), 1)
+
+      return watches > earlier
+        ? [episodePlays.filter((play) => periodIds.has(play.id))]
+        : []
+    })
+
+    return rewatched.length
+      ? [
+          {
+            play: getNewest(rewatched.flat()),
+            episodes: rewatched.length,
+            durationMs: sumBy(rewatched.flat(), 'durationMs'),
+          },
+        ]
+      : []
+  })
+  const top = orderBy(
+    shows.filter(({ episodes }) => episodes >= MIN_REWATCHED_EPISODES),
+    ['episodes', 'durationMs'],
+    ['desc', 'desc'],
+  ).slice(0, MAX_REWATCHED_SHOWS)
+
+  return top.length
+    ? {
+        episodes: sumBy(shows, 'episodes'),
+        shows: top.map(({ play, episodes }) => ({ play, episodes })),
+      }
+    : null
+}
+
 // A series stays on trial when the user has only watched one or two distinct
 // counted episodes, and enough time has passed that they may have moved on.
 export function getTriedShows(
@@ -444,26 +494,43 @@ async function dropSeenInFull(
   tried: TriedShows,
   source: StatsSource,
 ): Promise<TriedShows | null> {
-  const checked = await mapWithLimit(
-    tried.shows,
-    LOOKUP_CONCURRENCY,
-    async (show) => {
-      try {
-        const tmdbId = await source.getShowTmdbId(show.play)
-        const details = tmdbId ? await fetchTmdbDetails('tv', tmdbId) : null
+  async function check(show: TriedShows['shows'][number]) {
+    try {
+      const tmdbId = await source.getShowTmdbId(show.play)
+      const details = tmdbId ? await fetchTmdbDetails('tv', tmdbId) : null
 
-        return details && isSeenInFull(show.episodes, details) ? null : show
-      } catch (error) {
-        // Without its details, it counts as on trial
-        console.error("[REWIND] - Couldn't check a tried show!", error)
+      return details && isSeenInFull(show.episodes, details) ? null : show
+    } catch (error) {
+      // Without its details, it counts as on trial
+      console.error("[REWIND] - Couldn't check a tried show!", error)
 
-        return show
-      }
-    },
-  )
-  const shows = checked.filter((show) => show !== null)
+      return show
+    }
+  }
 
-  return shows.length ? { count: shows.length, shows } : null
+  // Only as many as the story shows are checked, as each takes lookups. The
+  // ones past them count as on trial.
+  const shows: TriedShows['shows'] = []
+
+  let checked = 0
+
+  while (
+    shows.length < MAX_TRIED_SHOWS + MAX_TRIED_POSTERS &&
+    checked < tried.shows.length
+  ) {
+    const batch = tried.shows.slice(
+      checked,
+      checked + MAX_TRIED_SHOWS + MAX_TRIED_POSTERS - shows.length,
+    )
+    const kept = await mapWithLimit(batch, LOOKUP_CONCURRENCY, check)
+
+    shows.push(...kept.filter((show) => show !== null))
+    checked += batch.length
+  }
+
+  const count = shows.length + tried.shows.length - checked
+
+  return shows.length ? { count, shows } : null
 }
 
 // The title moments as the stories show them. All the user's plays, up to the
@@ -502,6 +569,10 @@ export async function getTitleMoments(
       minPercent,
       Math.min(Date.now(), until ? Date.parse(until) : Infinity),
     )
+  const rewatched =
+    allPlays && !hiddenStories.includes('rewatched_shows')
+      ? getRewatchedShows(plays, allPlays, minPercent)
+      : null
   const tried =
     allPlays && !hiddenStories.includes('just_one_episode')
       ? getTriedShows(
@@ -529,61 +600,73 @@ export async function getTitleMoments(
     }
   }
 
+  // A card that can't be looked up leaves out its story or its row, rather
+  // than the whole Rewind
+  async function orNothing(card: Promise<TitleCard>) {
+    try {
+      return await card
+    } catch (error) {
+      console.error('[REWIND] - Unable to look up a title!', error)
+
+      return null
+    }
+  }
+
+  async function getShowCards(shows: { play: Play; episodes: number }[]) {
+    const cards = await Promise.all(
+      shows.map(async ({ play, episodes }) => {
+        const card = await orNothing(
+          source
+            .getPlayItem(play)
+            .then((item) => ({ item, type: 'show' as const })),
+        )
+
+        return card && { card, episodes }
+      }),
+    )
+
+    return cards.filter((show) => show !== null)
+  }
+
   const [
     comfortCard,
     oldestCard,
     discoveryCard,
     triedShowCards,
     triedShowRest,
+    rewatchedCards,
   ] = await Promise.all([
     comfortWatch &&
-      getCard(comfortWatch.play).then((card) =>
-        // A movie's plays are its watches, as the story counts them. An
-        // episode's card is its show, with all of the show's plays.
-        comfortWatch.isEpisode
-          ? card
-          : {
-              ...card,
-              item: { ...card.item, total_plays: comfortWatch.watches },
-            },
+      orNothing(getCard(comfortWatch.play)).then(
+        (card) =>
+          // A movie's plays are its watches, as the story counts them. An
+          // episode's card is its show, with all of the show's plays.
+          card &&
+          (comfortWatch.isEpisode
+            ? card
+            : {
+                ...card,
+                item: { ...card.item, total_plays: comfortWatch.watches },
+              }),
       ),
-    timeTravel && getCard(timeTravel.oldest.play),
-    discoveries?.top && getCard(discoveries.top.play),
+    timeTravel && orNothing(getCard(timeTravel.oldest.play)),
+    discoveries?.top && orNothing(getCard(discoveries.top.play)),
+    triedShows && getShowCards(triedShows.shows.slice(0, MAX_TRIED_SHOWS)),
     triedShows &&
-      Promise.all(
-        triedShows.shows
-          .slice(0, MAX_TRIED_SHOWS)
-          .map(async ({ play, episodes }) => ({
-            card: {
-              item: await source.getPlayItem(play),
-              type: 'show' as const,
-            },
-            episodes,
-          })),
+      getShowCards(
+        triedShows.shows.slice(
+          MAX_TRIED_SHOWS,
+          MAX_TRIED_SHOWS + MAX_TRIED_POSTERS,
+        ),
       ),
-    triedShows &&
-      Promise.all(
-        triedShows.shows
-          .slice(MAX_TRIED_SHOWS, MAX_TRIED_SHOWS + MAX_TRIED_POSTERS)
-          .map(async ({ play }) => {
-            try {
-              return {
-                item: await source.getPlayItem(play),
-                type: 'show' as const,
-              }
-            } catch (error) {
-              console.error(
-                '[REWIND] - Unable to look up an additional tried show!',
-                error,
-              )
-
-              return null
-            }
-          }),
-      ),
+    rewatched && getShowCards(rewatched.shows),
   ])
 
   return {
+    rewatchedShows:
+      rewatched && rewatchedCards?.length
+        ? { episodes: rewatched.episodes, shows: rewatchedCards }
+        : null,
     comfortWatch:
       comfortWatch && comfortCard
         ? {
@@ -613,13 +696,14 @@ export async function getTitleMoments(
       after: discoveries.after,
     },
     gaveUp: gaveUp && { title: gaveUp.play.title, percent: gaveUp.percent },
-    justOneEpisode: triedShows &&
-      triedShowCards &&
-      triedShowRest && {
-        count: triedShows.count,
-        shows: triedShowCards,
-        rest: triedShowRest.flatMap((card) => (card ? [card] : [])),
-        more: triedShows.count - triedShowCards.length,
-      },
+    justOneEpisode:
+      triedShows && triedShowCards?.length && triedShowRest
+        ? {
+            count: triedShows.count,
+            shows: triedShowCards,
+            rest: triedShowRest.map(({ card }) => card),
+            more: triedShows.count - triedShowCards.length,
+          }
+        : null,
   }
 }
