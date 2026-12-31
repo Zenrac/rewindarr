@@ -1,10 +1,12 @@
 import { Play, PlayMediaType } from '@/types/playHistory'
 import { ItemRow, TopMediaItems } from '@/types/statsSource'
+import type { StatsSource } from '@/types/statsSource'
 import { TitleCard, TitleMoments } from '@/types/titleMoments'
 import { groupBy, mapValues, minBy, orderBy, sumBy } from 'lodash'
 import { getTranslations } from 'next-intl/server'
 import { PLAY_LIBRARY_TYPES, RewindStoryId } from './constants'
 import { secondsToTime } from './formatting'
+import { fetchTmdbDetails } from './getMediaAdditionalData'
 import getSettings from './getSettings'
 import {
   getItemTotals,
@@ -13,6 +15,7 @@ import {
   isPlayOfItem,
 } from './playStats'
 import { getStatsSource } from './statsSource'
+import { LOOKUP_CONCURRENCY, mapWithLimit } from './topPeople'
 
 // The media whose release year is worth travelling to
 const VIDEO_TYPES: PlayMediaType[] = ['movie', 'episode']
@@ -24,8 +27,12 @@ const MIN_GAVE_UP_PERCENT = 10
 // Past this, only the credits were left
 const MAX_GAVE_UP_PERCENT = 90
 
-// A movie played this recently may still be finished
+// A title played this recently may still be finished
 export const GAVE_UP_AFTER_MS = 14 * 24 * 60 * 60 * 1000
+
+const MAX_TRIED_SHOWS = 4
+// More posters than a line holds would be looked up for nothing
+const MAX_TRIED_POSTERS = 16
 
 export type ComfortWatch = {
   // The newest play of it, for its card
@@ -61,6 +68,11 @@ export type GaveUp = {
   percent: number
 }
 
+export type TriedShows = {
+  count: number
+  shows: { play: Play; episodes: number }[]
+}
+
 function ofType(plays: Play[], mediaType: PlayMediaType): Play[] {
   return plays.filter((play) => play.mediaType === mediaType)
 }
@@ -80,6 +92,16 @@ function getEpisodeKey(play: Play): string {
   return play.seasonNumber !== null && play.episodeNumber !== null
     ? `${play.seasonNumber}x${play.episodeNumber}`
     : play.title.trim().toLowerCase()
+}
+
+function getTriedShowEpisodeKey(play: Play): string {
+  if (play.seasonNumber !== null && play.episodeNumber !== null) {
+    return getEpisodeKey(play)
+  }
+
+  const mediaId = play.mediaId ?? play.ratingKey
+
+  return mediaId ? `id:${mediaId}` : getEpisodeKey(play)
 }
 
 // Sources split some watches into plays and log reopening an item at its end,
@@ -361,10 +383,93 @@ export function getGaveUp(
   return top ? { play: top.play, percent: top.percent / 100 } : null
 }
 
+// A series stays on trial when the user has only watched one or two distinct
+// counted episodes, and enough time has passed that they may have moved on.
+export function getTriedShows(
+  plays: Play[],
+  allPlays: Play[],
+  minPercent: number,
+  now = Date.now(),
+): TriedShows | null {
+  const periodIds = new Set(plays.map((play) => play.id))
+  const isInPeriod = (play: Play) => periodIds.has(play.id)
+  const shows = groupPlays(ofType(allPlays, 'episode')).flatMap((group) => {
+    const counted = group.filter((play) => isCountedPlay(play, minPercent))
+    const first = minBy(counted, 'startedAt')
+    const newest = first && getNewest(counted)
+    const episodes = new Set(counted.map(getTriedShowEpisodeKey))
+
+    if (
+      !first ||
+      !newest ||
+      !isInPeriod(first) ||
+      episodes.size < 1 ||
+      episodes.size > 2 ||
+      now - newest.startedAt < GAVE_UP_AFTER_MS
+    ) {
+      return []
+    }
+
+    return [
+      {
+        play: newest,
+        episodes: episodes.size,
+        durationMs: sumBy(counted, 'durationMs'),
+      },
+    ]
+  })
+  const ranked = orderBy(shows, ['episodes', 'durationMs'], ['desc', 'desc'])
+
+  return ranked.length
+    ? {
+        count: ranked.length,
+        shows: ranked,
+      }
+    : null
+}
+
+// A short series watched to its end wasn't left on trial
+export function isSeenInFull(
+  episodes: number,
+  show: { status?: string; number_of_episodes?: number },
+): boolean {
+  return (
+    (show.status === 'Ended' || show.status === 'Canceled') &&
+    !!show.number_of_episodes &&
+    episodes >= show.number_of_episodes
+  )
+}
+
+async function dropSeenInFull(
+  tried: TriedShows,
+  source: StatsSource,
+): Promise<TriedShows | null> {
+  const checked = await mapWithLimit(
+    tried.shows,
+    LOOKUP_CONCURRENCY,
+    async (show) => {
+      try {
+        const tmdbId = await source.getShowTmdbId(show.play)
+        const details = tmdbId ? await fetchTmdbDetails('tv', tmdbId) : null
+
+        return details && isSeenInFull(show.episodes, details) ? null : show
+      } catch (error) {
+        // Without its details, it counts as on trial
+        console.error("[REWIND] - Couldn't check a tried show!", error)
+
+        return show
+      }
+    },
+  )
+  const shows = checked.filter((show) => show !== null)
+
+  return shows.length ? { count: shows.length, shows } : null
+}
+
 // The title moments as the stories show them. All the user's plays, up to the
 // end of the period, are null until the whole history has been read, which the
-// discoveries and the movie they gave up on wait for. An edition that's over
-// stays as it was at its end.
+// discoveries, the movie they gave up on and the tried-series story wait for.
+// An edition that's over stays as it was at its end.
 export async function getTitleMoments(
   plays: Play[],
   allPlays: Play[] | null,
@@ -397,6 +502,16 @@ export async function getTitleMoments(
       minPercent,
       Math.min(Date.now(), until ? Date.parse(until) : Infinity),
     )
+  const tried =
+    allPlays && !hiddenStories.includes('just_one_episode')
+      ? getTriedShows(
+          plays,
+          allPlays,
+          minPercent,
+          Math.min(Date.now(), until ? Date.parse(until) : Infinity),
+        )
+      : null
+  const triedShows = tried && (await dropSeenInFull(tried, source))
 
   // The card is looked up from one play, so its watch time and plays are the
   // user's for the item in the period, as in the top lists
@@ -414,7 +529,13 @@ export async function getTitleMoments(
     }
   }
 
-  const [comfortCard, oldestCard, discoveryCard] = await Promise.all([
+  const [
+    comfortCard,
+    oldestCard,
+    discoveryCard,
+    triedShowCards,
+    triedShowRest,
+  ] = await Promise.all([
     comfortWatch &&
       getCard(comfortWatch.play).then((card) =>
         // A movie's plays are its watches, as the story counts them. An
@@ -428,6 +549,38 @@ export async function getTitleMoments(
       ),
     timeTravel && getCard(timeTravel.oldest.play),
     discoveries?.top && getCard(discoveries.top.play),
+    triedShows &&
+      Promise.all(
+        triedShows.shows
+          .slice(0, MAX_TRIED_SHOWS)
+          .map(async ({ play, episodes }) => ({
+            card: {
+              item: await source.getPlayItem(play),
+              type: 'show' as const,
+            },
+            episodes,
+          })),
+      ),
+    triedShows &&
+      Promise.all(
+        triedShows.shows
+          .slice(MAX_TRIED_SHOWS, MAX_TRIED_SHOWS + MAX_TRIED_POSTERS)
+          .map(async ({ play }) => {
+            try {
+              return {
+                item: await source.getPlayItem(play),
+                type: 'show' as const,
+              }
+            } catch (error) {
+              console.error(
+                '[REWIND] - Unable to look up an additional tried show!',
+                error,
+              )
+
+              return null
+            }
+          }),
+      ),
   ])
 
   return {
@@ -460,5 +613,13 @@ export async function getTitleMoments(
       after: discoveries.after,
     },
     gaveUp: gaveUp && { title: gaveUp.play.title, percent: gaveUp.percent },
+    justOneEpisode: triedShows &&
+      triedShowCards &&
+      triedShowRest && {
+        count: triedShows.count,
+        shows: triedShowCards,
+        rest: triedShowRest.flatMap((card) => (card ? [card] : [])),
+        more: triedShows.count - triedShowCards.length,
+      },
   }
 }

@@ -136,7 +136,15 @@ export type UserRewind = {
   genres: Genres
   // The shows started before anyone else on the server, the most followed
   // first
-  trendsetter?: { count: number; top: TrendsetterShow[] } | null
+  trendsetter?: {
+    count: number
+    top: TrendsetterShow[]
+    rest: TrendsetterShow[]
+  } | null
+  // The show the user went back to after the longest pause
+  comeback?: { item: ItemRow; months: number } | null
+  // The title the most others watched that the user never started
+  missedOut?: { item: ItemRow; type: 'movie' | 'show'; viewers: number } | null
   // Null when the anime stories are off, or too little is known
   anime?: AnimeStats | null
   audio: LibraryRewind & {

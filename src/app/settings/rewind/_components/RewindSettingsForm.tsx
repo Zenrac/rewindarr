@@ -38,6 +38,10 @@ import {
   VideoCameraIcon,
   MegaphoneIcon,
   SignalIcon,
+  PlayIcon,
+  UserGroupIcon,
+  ArrowUturnLeftIcon,
+  EyeSlashIcon,
 } from '@heroicons/react/24/outline'
 import { useFormatter, useTranslations } from 'next-intl'
 import Link from 'next/link'
@@ -86,6 +90,8 @@ const STORY_ICONS: Record<
   airing_season: SunIcon,
   simulcast: SignalIcon,
   trendsetter: MegaphoneIcon,
+  watch_buddy: UserGroupIcon,
+  missed_out: EyeSlashIcon,
   anime_tags: TagIcon,
   anime_protagonists: UserIcon,
   anime_low: SparklesIcon,
@@ -95,6 +101,8 @@ const STORY_ICONS: Record<
   comfort_watch: HeartIcon,
   time_travel: ClockIcon,
   discoveries: SparklesIcon,
+  just_one_episode: PlayIcon,
+  comeback: ArrowUturnLeftIcon,
   binge: ForwardIcon,
   biggest_day: CalendarIcon,
   habits_day: CalendarDaysIcon,

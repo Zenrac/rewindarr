@@ -381,6 +381,8 @@ export type StatsSource = {
     until?: string,
     libraries?: Library[],
   ) => Promise<ItemRow>
+  // An episode's show on TMDB, null when it isn't found
+  getShowTmdbId: (play: Play) => Promise<number | null>
   // Every play in the query's period, the newest first, without excluded users
   // unless the query is for one user
   getHistoryPlays: (query: DurationQuery) => Promise<HistoryPlay[]>

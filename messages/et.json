@@ -328,6 +328,7 @@
         "comfort_watch": "Korduvalt vaadatud lemmik",
         "time_travel": "Ajarännak",
         "discoveries": "Avastused",
+        "just_one_episode": "Vaid üks või kaks jagu",
         "binge": "Suurim maraton",
         "biggest_day": "Suurim päev",
         "habits_day": "Lemmikpäev",
@@ -346,7 +347,10 @@
         "personality": "Vaatajatüüp",
         "summary": "Kokkuvõte",
         "trendsetter": "Teerajaja",
-        "simulcast": "Simulcast või järelevaatamine"
+        "watch_buddy": "Vaatamispartner",
+        "simulcast": "Simulcast või järelevaatamine",
+        "comeback": "Suur tagasitulek",
+        "missed_out": "Jäi kahe silma vahele"
       },
       "excludedGenres": "Välistatud žanrid",
       "excludedGenresDescription": "Jäetakse žanrite edetabelitest ja maitsekaaslase leidmisest välja. Eralda komadega ja kirjuta nii, nagu Rewind neid näitab",
@@ -716,6 +720,10 @@
       "decade": "Veetsid <share>{shareValue, number, percent}</share> oma vaatamisajast <decade>{decadeValue}. aastatel</decade>",
       "oldest": "Kõige kaugemale minevikku viis sind <title>{titleValue}</title> aastast <year>{yearValue}</year>"
     },
+    "JustOneEpisode": {
+      "intro": "<count>{countValue, plural, one {# sari jäi} other {# sarja jäid}}</count> pärast üht või kaht jagu proovimise tasemele.",
+      "episodes": "{count, plural, one {# jagu} other {# jagu}}"
+    },
     "Discoveries": {
       "shows": "Sa avastasid <showsCount>{showsValue, number}</showsCount> <shows>{showsValue, plural, one {uue sarja} other {uut sarja}}</shows>",
       "artists": "Sa avastasid <artistsCount>{artistsValue, number}</artistsCount> <artists>{artistsValue, plural, one {uue artisti} other {uut artisti}}</artists>",
@@ -991,9 +999,21 @@
         "none": "See on olnud meeldejääv teekond."
       }
     },
+    "WatchBuddy": {
+      "intro": "Sina ja <user>{userValue}</user> vaatasite <count>{countValue, plural, one {# sama jagu} other {# sama jagu}}</count> vähem kui 48-tunnise vahega.",
+      "alsoTasteMatch": "Sinu maitsele kõige lähem kasutaja <user>{userValue}</user> on ka sinu vaatamispartner: vaatasite <count>{countValue, plural, one {# jagu} other {# jagu}}</count> vähem kui 48-tunnise vahega."
+    },
     "Trendsetter": {
       "count": "Serveris {serverName} alustasid sa <count>{countValue, plural, one {# sarja} other {# sarja}}</count> <first>enne kõiki teisi</first>",
       "followers": "{count, plural, one {# inimene järgnes sulle} other {# inimest järgnes sulle}}"
+    },
+    "Comeback": {
+      "intro": "Sa naasid sarja <title>{titleValue}</title> juurde",
+      "detail": "Pärast <months>{monthsValue, plural, one {# kuu} other {# kuu}}</months> pikkust pausi"
+    },
+    "MissedOut": {
+      "intro": "<title>{titleValue}</title> jäi sul nägemata",
+      "detail": "<count>{countValue, plural, one {# teine inimene} other {# teist inimest}}</count> vaatas seda. Nüüd sina?"
     }
   },
   "MediaItem": {

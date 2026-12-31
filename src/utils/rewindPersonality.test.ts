@@ -445,6 +445,7 @@ describe('getPersonalitySignals', () => {
         },
         discoveries: null,
         gaveUp: null,
+        justOneEpisode: null,
       },
     } as unknown as UserRewind
 

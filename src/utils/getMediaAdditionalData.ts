@@ -52,6 +52,9 @@ type TmdbSearch = {
 }
 
 type TmdbDetails = {
+  // Only TV shows have these two
+  status?: string
+  number_of_episodes?: number
   vote_average?: number
   first_air_date?: string
   poster_path?: string | null

@@ -54,7 +54,7 @@ function Poster({
     <div
       className={
         isSmall
-          ? 'relative aspect-2/3 w-7 overflow-hidden rounded bg-white/10'
+          ? 'relative aspect-2/3 w-8 overflow-hidden rounded bg-white/10'
           : 'poster relative max-sm:w-12'
       }
     >

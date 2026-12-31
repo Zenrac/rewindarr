@@ -2,6 +2,7 @@ import { PublicSettings } from '@/types/settings'
 import { ItemRow, MediaServer } from '@/types/statsSource'
 import clsx from 'clsx'
 import { AnimatePresence } from 'motion/react'
+import { ReactNode } from 'react'
 import MediaItem from './MediaItem'
 
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
   settings: PublicSettings
   loggedInUserId?: string
   isRanked?: boolean
+  subtitle?: ReactNode
   // In place of the item statistics chosen in the settings
   activeStats?: string[]
   // In a countdown, the index of the highest place shown. The places from it
@@ -28,6 +30,7 @@ export default function MediaItems({
   settings,
   loggedInUserId,
   isRanked,
+  subtitle,
   activeStats = settings.general.activeItemStatistics,
   shownFrom,
 }: Props) {
@@ -44,6 +47,7 @@ export default function MediaItems({
         type={type}
         mediaServer={mediaServer}
         activeStats={activeStats}
+        subtitle={subtitle}
         settings={settings}
         loggedInUserId={loggedInUserId}
         isRanked={isRanked}

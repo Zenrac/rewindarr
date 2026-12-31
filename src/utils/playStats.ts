@@ -21,6 +21,7 @@ import {
 import { countBy, groupBy, mapValues, orderBy, sumBy, uniqBy } from 'lodash'
 import { addArtistPictures } from './artistPictures'
 import getMediaAdditionalData, {
+  searchTmdbId,
   GetSourceData,
   TmdbMediaType,
 } from './getMediaAdditionalData'
@@ -113,6 +114,7 @@ export type PlayStats = Pick<
   | 'getGenres'
   | 'getPlaysByTime'
   | 'getPlayItem'
+  | 'getShowTmdbId'
   | 'getHistoryPlays'
 >
 
@@ -692,6 +694,16 @@ export function createPlayStats(provider: PlaysProvider): PlayStats {
     return item
   }
 
+  async function getShowTmdbId(play: Play): Promise<number | null> {
+    const row = toItemRow([play], getMinPlayPercent())
+    const source = await provider.getMediaData(row, 'tv')
+    const tmdbId =
+      source.ids?.tmdb ??
+      (await searchTmdbId({ ...row, year: source.year ?? null }, 'tv'))
+
+    return tmdbId ?? null
+  }
+
   async function getHistoryPlays(query: DurationQuery): Promise<HistoryPlay[]> {
     const [plays, users] = await Promise.all([
       getPlays(query),
@@ -723,6 +735,7 @@ export function createPlayStats(provider: PlaysProvider): PlayStats {
     getGenres,
     getPlaysByTime,
     getPlayItem,
+    getShowTmdbId,
     getHistoryPlays,
   }
 }

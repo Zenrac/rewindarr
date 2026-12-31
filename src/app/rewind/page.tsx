@@ -9,7 +9,7 @@ import {
   UserRewind,
 } from '@/types/rewind'
 import { SocialItem } from '@/types/rewindSocial'
-import { ItemRow, Library, TopPerson } from '@/types/statsSource'
+import { HistoryPlay, ItemRow, Library, TopPerson } from '@/types/statsSource'
 import { TitleCard } from '@/types/titleMoments'
 import { addCharacters, getAnimeStats } from '@/utils/animeStats'
 import { PLAY_LIBRARY_TYPES, TIME_ZONE_COOKIE_NAME } from '@/utils/constants'
@@ -73,7 +73,11 @@ import {
 import { canOpenRewindShare, isRewindShareKey } from '@/utils/rewindShare'
 import { getTopPercent } from '@/utils/rewindTotal'
 import { getRewindUserName } from '@/utils/rewindUser'
-import { findTrendsetterShows } from '@/utils/showStories'
+import {
+  findComeback,
+  findMissedTitle,
+  findTrendsetterShows,
+} from '@/utils/showStories'
 import {
   getActiveUsers,
   getHistoryProgress,
@@ -391,7 +395,7 @@ async function getRewind(
     getTopPeople(user.id, libraries, period),
     getGenres(user.id, libraries, period, !isOthersHidden),
     getTopTrack(user.id, libraries, period),
-    getRewindSocial(user.id, libraries, period),
+    getRewindSocial(user.id, libraries, period, isOthersHidden),
     userPlaysRequest.then((plays) =>
       getRewindMoments(plays, {
         since,
@@ -558,6 +562,64 @@ async function getRewind(
       }),
     )
   }
+
+  // Everyone's plays up to the period's end, read once for the stories below
+  let serverHistory: Promise<HistoryPlay[]> | undefined
+
+  const getServerHistory = () =>
+    (serverHistory ??= getStatsSource(settings).getHistoryPlays({
+      since: new Date(0).toISOString(),
+      until,
+      libraries,
+    }))
+  const readComeback = async () => {
+    if (!allPlays || settings.rewind.hiddenStories.includes('comeback')) {
+      return null
+    }
+
+    const comeback = findComeback(
+      allPlays,
+      since,
+      settings.general.minPlayPercent,
+    )
+
+    return (
+      comeback && {
+        item: await getStatsSource(settings).getPlayItem(comeback.play),
+        months: comeback.months,
+      }
+    )
+  }
+  // Counts the other users too. Without the whole history, a title the user
+  // watched long ago would read as never started.
+  const readMissedOut = async () => {
+    if (
+      isOthersHidden ||
+      !hasFirstPlayTotals ||
+      settings.rewind.hiddenStories.includes('missed_out')
+    ) {
+      return null
+    }
+
+    const missed = findMissedTitle(
+      await getServerHistory(),
+      user.id,
+      since,
+      settings.general.minPlayPercent,
+      settings.general.excludedUsers,
+    )
+
+    return (
+      missed && {
+        item: await getStatsSource(settings).getPlayItem(missed.play),
+        type:
+          missed.play.mediaType === 'movie'
+            ? ('movie' as const)
+            : ('show' as const),
+        viewers: missed.viewers,
+      }
+    )
+  }
   // Names no one, but counts the other users, so it's left out with their stats
   const readTrendsetter = async () => {
     if (
@@ -570,24 +632,42 @@ async function getRewind(
 
     const source = getStatsSource(settings)
     const shows = findTrendsetterShows(
-      await source.getHistoryPlays({
-        since: new Date(0).toISOString(),
-        until,
-        libraries,
-      }),
+      await getServerHistory(),
       user.id,
       since,
       settings.general.minPlayPercent,
       settings.general.excludedUsers,
     )
-    const top = await Promise.all(
-      shows.slice(0, 3).map(async ({ play, followers }) => ({
-        item: await source.getPlayItem(play),
-        followers,
-      })),
-    )
+    const [top, rest] = await Promise.all([
+      Promise.all(
+        shows.slice(0, 4).map(async ({ play, followers }) => ({
+          item: await source.getPlayItem(play),
+          followers,
+        })),
+      ),
+      Promise.all(
+        shows.slice(4, 20).map(async ({ play, followers }) => {
+          try {
+            return { item: await source.getPlayItem(play), followers }
+          } catch (error) {
+            console.error(
+              '[REWIND] - Unable to look up an additional trendsetter show!',
+              error,
+            )
 
-    return shows.length ? { count: shows.length, top } : null
+            return null
+          }
+        }),
+      ),
+    ])
+
+    return shows.length
+      ? {
+          count: shows.length,
+          top,
+          rest: rest.flatMap((show) => (show ? [show] : [])),
+        }
+      : null
   }
   // A story that fails is left out, rather than the whole Rewind
   const orNothing = <T,>(story: Promise<T>) =>
@@ -604,6 +684,8 @@ async function getRewind(
     monthlyHighlights,
     topPeople,
     trendsetter,
+    comeback,
+    missedOut,
   ] = await Promise.all([
     readAnime(),
     getTitleMoments(
@@ -619,6 +701,8 @@ async function getRewind(
     readMonthlyHighlights(),
     addCharacters(people, plays),
     orNothing(readTrendsetter()),
+    orNothing(readComeback()),
+    orNothing(readMissedOut()),
   ])
   const userRewind: UserRewind = {
     monthlyHighlights,
@@ -631,6 +715,8 @@ async function getRewind(
     genres,
     anime,
     trendsetter,
+    comeback,
+    missedOut,
     audio: { top: topMediaItems.audio, ...totals.audio, topTrack },
     titleMoments,
     yearOverYear,
@@ -653,7 +739,17 @@ async function getRewind(
     libraries_total_size: librariesTotalSize.size,
     libraries_size_is_partial: librariesTotalSize.isPartial,
     media_server: mediaServer,
-    social,
+    social: {
+      ...social,
+      watchBuddy: social.watchBuddy
+        ? {
+            name: social.watchBuddy.name,
+            image: social.watchBuddy.image,
+            episodes: social.watchBuddy.episodes,
+            isTasteMatch: social.watchBuddy.userId === genres.match?.userId,
+          }
+        : null,
+    },
     user: user,
     period,
   }

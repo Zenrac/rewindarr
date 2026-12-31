@@ -21,7 +21,7 @@ import { TrashIcon, UserIcon } from '@heroicons/react/24/outline'
 import clsx from 'clsx'
 import { motion } from 'motion/react'
 import { useTranslations } from 'next-intl'
-import { useRef } from 'react'
+import { ReactNode, useRef } from 'react'
 import MediaItemTitle from './MediaItemTitle'
 import MediaLink, { MediaLinkIcon } from './MediaLink'
 import MediaServerLogo from './MediaServerLogo'
@@ -41,6 +41,7 @@ type Props = {
   type: 'movie' | 'show' | 'artist' | 'users'
   mediaServer: MediaServer | null
   activeStats: string[]
+  subtitle?: ReactNode
   settings: PublicSettings
   loggedInUserId?: string
   // Without a place in a ranking, there's no number before the poster
@@ -57,6 +58,7 @@ export default function MediaItem({
   type,
   mediaServer,
   activeStats,
+  subtitle,
   settings,
   loggedInUserId,
   isRanked = true,
@@ -199,6 +201,11 @@ export default function MediaItem({
               loggedInUserId={loggedInUserId}
               note={note}
             />
+            {subtitle && (
+              <div className='mt-1 text-xs leading-tight text-neutral-300'>
+                {subtitle}
+              </div>
+            )}
             {/* Details about the title, kept apart from the viewing stats */}
             <TitleDetails
               data={data}

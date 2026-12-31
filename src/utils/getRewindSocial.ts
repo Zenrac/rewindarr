@@ -1,4 +1,4 @@
-import { RewindSocial, SocialItem } from '@/types/rewindSocial'
+import { RewindSocialData, SocialItem } from '@/types/rewindSocial'
 import { Library, PlayPeriod } from '@/types/statsSource'
 import { uniqBy } from 'lodash'
 import { getTranslations } from 'next-intl/server'
@@ -10,6 +10,7 @@ import {
   getOnlyYou,
   getRequestsReach,
   getServerYear,
+  getWatchBuddy,
   TitleStat,
 } from './rewindSocial'
 import { getStatsSource } from './statsSource'
@@ -20,7 +21,8 @@ export default async function getRewindSocial(
   userId: string,
   libraries: Library[],
   period: PlayPeriod,
-): Promise<RewindSocial> {
+  isOthersHidden = false,
+): Promise<RewindSocialData> {
   const settings = getSettings()
   const source = getStatsSource(settings)
   const { since, until } = period
@@ -40,6 +42,10 @@ export default async function getRewindSocial(
   const reach =
     requests && getRequestsReach(requests, plays, userId, minPlayPercent)
   const server = getServerYear(plays, userId, minPlayPercent)
+  const watchBuddy =
+    isOthersHidden || settings.general.isAnonymized
+      ? null
+      : getWatchBuddy(plays, userId, minPlayPercent)
 
   // The poster and ratings, with the story's own plays, time and people
   async function toItem(title?: TitleStat | null): Promise<SocialItem | null> {
@@ -89,5 +95,6 @@ export default async function getRewindSocial(
       movie: movieItem,
       show: showItem,
     },
+    watchBuddy,
   }
 }

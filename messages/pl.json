@@ -328,6 +328,7 @@
         "comfort_watch": "Tytuły, do których wracasz",
         "time_travel": "Podróż w czasie",
         "discoveries": "Odkrycia",
+        "just_one_episode": "Jeden lub dwa odcinki",
         "binge": "Najdłuższy maraton serialowy",
         "biggest_day": "Najaktywniejszy dzień",
         "habits_day": "Ulubiony dzień tygodnia",
@@ -346,7 +347,10 @@
         "personality": "Twój typ widza",
         "summary": "Podsumowanie",
         "trendsetter": "Prekursor",
-        "simulcast": "Na bieżąco czy nadrabianie"
+        "watch_buddy": "Twój partner do oglądania",
+        "simulcast": "Na bieżąco czy nadrabianie",
+        "comeback": "Wielki powrót",
+        "missed_out": "Coś Cię ominęło"
       },
       "excludedGenres": "Wykluczone gatunki",
       "excludedGenresDescription": "Pomijane w rankingach gatunków i przy dopasowaniu gustu. Oddziel je przecinkami i zapisz tak, jak pokazuje je Rewind",
@@ -716,6 +720,10 @@
       "decade": "<share>{shareValue, number, percent}</share> twojego czasu oglądania przypada na <decade>dekadę od {decadeValue} roku</decade>",
       "oldest": "Najdalej w przeszłość przenosi cię tytuł <title>{titleValue}</title> z <year>{yearValue} roku</year>"
     },
+    "JustOneEpisode": {
+      "intro": "<count>{countValue, plural, one {# serial pozostał} few {# seriale pozostały} many {# seriali pozostało} other {# serialu pozostało}}</count> na etapie próby po jednym lub dwóch odcinkach.",
+      "episodes": "{count, plural, one {# odcinek} few {# odcinki} many {# odcinków} other {# odcinka}}"
+    },
     "Discoveries": {
       "shows": "Twoje serialowe odkrycia: <showsCount>{showsValue, number}</showsCount> <shows>{showsValue, plural, one {nowy serial} few {nowe seriale} many {nowych seriali} other {nowego serialu}}</shows>",
       "artists": "Twoje muzyczne odkrycia: <artistsCount>{artistsValue, number}</artistsCount> <artists>{artistsValue, plural, one {nowy wykonawca} few {nowych wykonawców} many {nowych wykonawców} other {nowego wykonawcy}}</artists>",
@@ -991,9 +999,21 @@
         "none": "Jest co wspominać!"
       }
     },
+    "WatchBuddy": {
+      "intro": "Ty i <user>{userValue}</user> obejrzeliście <count>{countValue, plural, one {# wspólny odcinek} few {# wspólne odcinki} many {# wspólnych odcinków} other {# wspólnego odcinka}}</count> w odstępie krótszym niż 48 godzin.",
+      "alsoTasteMatch": "Osoba o najbardziej podobnym guście, <user>{userValue}</user>, jest też twoim partnerem do oglądania: obejrzeliście <count>{countValue, plural, one {# odcinek} few {# odcinki} many {# odcinków} other {# odcinka}}</count> w odstępie krótszym niż 48 godzin."
+    },
     "Trendsetter": {
       "count": "Na {serverName} <first>przed wszystkimi</first> ruszyło u Ciebie: <count>{countValue, plural, one {# serial} few {# seriale} many {# seriali} other {# serialu}}</count>",
       "followers": "{count, plural, one {# osoba poszła w Twoje ślady} few {# osoby poszły w Twoje ślady} many {# osób poszło w Twoje ślady} other {# osoby poszło w Twoje ślady}}"
+    },
+    "Comeback": {
+      "intro": "Wielki powrót do <title>{titleValue}</title>",
+      "detail": "Przerwa trwała <months>{monthsValue, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}}</months>"
+    },
+    "MissedOut": {
+      "intro": "Ominęło Cię <title>{titleValue}</title>",
+      "detail": "Obejrzało to <count>{countValue, plural, one {# inna osoba} few {# inne osoby} many {# innych osób} other {# innej osoby}}</count>. Teraz Ty?"
     }
   },
   "MediaItem": {

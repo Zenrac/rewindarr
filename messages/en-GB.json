@@ -328,6 +328,7 @@
         "comfort_watch": "Comfort watch",
         "time_travel": "Time travel",
         "discoveries": "Discoveries",
+        "just_one_episode": "Just one episode",
         "binge": "Biggest binge",
         "biggest_day": "Biggest day",
         "habits_day": "Favourite day",
@@ -346,7 +347,10 @@
         "personality": "Viewing personality",
         "summary": "Summary",
         "trendsetter": "Trendsetter",
-        "simulcast": "Simulcast or catch-up"
+        "watch_buddy": "Watch buddy",
+        "simulcast": "Simulcast or catch-up",
+        "comeback": "The great comeback",
+        "missed_out": "You missed out"
       },
       "excludedGenres": "Excluded genres",
       "excludedGenresDescription": "Left out of the genre rankings and the taste match. Separate them with commas, spelled as Rewind shows them",
@@ -716,6 +720,10 @@
       "decade": "You spent <share>{shareValue, number, percent}</share> of your watch time in <decade>the {decadeValue}s</decade>",
       "oldest": "The furthest back you went was <year>{yearValue}</year>, with <title>{titleValue}</title>"
     },
+    "JustOneEpisode": {
+      "intro": "<count>{countValue, plural, one {# show remained} other {# shows remained}}</count> at the trial stage after one or two episodes.",
+      "episodes": "{count, plural, one {# episode} other {# episodes}}"
+    },
     "Discoveries": {
       "shows": "You discovered <showsCount>{showsValue, number}</showsCount> <shows>new {showsValue, plural, one {show} other {shows}}</shows>",
       "artists": "You discovered <artistsCount>{artistsValue, number}</artistsCount> <artists>new {artistsValue, plural, one {artist} other {artists}}</artists>",
@@ -991,9 +999,21 @@
         "none": "It's been a journey to remember."
       }
     },
+    "WatchBuddy": {
+      "intro": "You and <user>{userValue}</user> watched <count>{countValue, plural, one {# episode} other {# episodes}}</count> within 48 hours of each other.",
+      "alsoTasteMatch": "Your closest taste match, <user>{userValue}</user>, is also your watch buddy: you watched <count>{countValue, plural, one {# episode} other {# episodes}}</count> within 48 hours of each other."
+    },
     "Trendsetter": {
       "count": "On {serverName}, you started <count>{countValue, plural, one {# show} other {# shows}}</count> <first>before anyone else</first>",
       "followers": "{count, plural, one {# person followed you} other {# people followed you}}"
+    },
+    "Comeback": {
+      "intro": "You went back to <title>{titleValue}</title>",
+      "detail": "After a break of <months>{monthsValue, plural, one {# month} other {# months}}</months>"
+    },
+    "MissedOut": {
+      "intro": "You haven't watched <title>{titleValue}</title>",
+      "detail": "<count>{countValue, plural, one {# other person} other {# other people}}</count> watched it. Your turn?"
     }
   },
   "MediaItem": {

@@ -36,9 +36,15 @@ function rewind(overrides: Record<string, unknown> = {}): UserRewind {
       timeTravel: null,
       discoveries: null,
       gaveUp: null,
+      justOneEpisode: null,
     },
     moments: { monthly: null, binge: null, biggestDay: null, streak: null },
-    social: { onlyYou: null, requestsReach: null, serverYear: null },
+    social: {
+      onlyYou: null,
+      requestsReach: null,
+      serverYear: null,
+      watchBuddy: null,
+    },
     firstPlay: null,
     ...overrides,
   } as unknown as UserRewind
@@ -139,6 +145,16 @@ describe('getStoryArt', () => {
     [
       'discoveries',
       { titleMoments: { discoveries: { top: { item: title } } } },
+    ],
+    [
+      'just_one_episode',
+      {
+        titleMoments: {
+          justOneEpisode: {
+            shows: [{ card: { item: title } }],
+          },
+        },
+      },
     ],
     ['binge', { moments: { binge: { item: title } } }],
     ['only_you', { social: { onlyYou: { item: { data: title } } } }],

@@ -47,6 +47,21 @@ function play(id: string, userId: string, title: string): HistoryPlay {
   }
 }
 
+function episode(
+  id: string,
+  userId: string,
+  episodeNumber: number,
+): HistoryPlay {
+  return {
+    ...play(id, userId, 'Severance'),
+    mediaType: 'episode',
+    showTitle: 'Severance',
+    seasonNumber: 1,
+    episodeNumber,
+    userName: userId === '1' ? 'Alice' : 'Bob',
+  }
+}
+
 // Alice is user 1, Bob user 2
 const SERVER_PLAYS = [
   play('arrival-bob', '2', 'Arrival'),
@@ -63,10 +78,15 @@ function t(key: string, params?: { count: number }) {
   return `${params?.count} ${key.split('.').pop()}`
 }
 
-function withSettings(excludedUsers: string[], isSeerrActive = true) {
+function withSettings(
+  excludedUsers: string[],
+  isSeerrActive = true,
+  isAnonymized = false,
+) {
   const settings = cloneDeep(DEFAULT_SETTINGS)
 
   settings.general.excludedUsers = excludedUsers
+  settings.general.isAnonymized = isAnonymized
 
   if (isSeerrActive) {
     settings.connection.seerrUrl = 'http://seerr:5055'
@@ -174,6 +194,34 @@ describe('getRewindSocial', () => {
 
     expect(fetchRewindRequests).not.toHaveBeenCalled()
     expect(social.requestsReach).toBeNull()
+  })
+
+  it.each([
+    {
+      name: 'other-user stats are disabled',
+      isOthersHidden: true,
+      isAnonymized: false,
+    },
+    {
+      name: 'user names are anonymized',
+      isOthersHidden: false,
+      isAnonymized: true,
+    },
+  ])('hides the watch buddy when $name', async (options) => {
+    withSettings([], false, options.isAnonymized)
+    getHistoryPlays.mockResolvedValueOnce([
+      episode('alice', '1', 1),
+      episode('bob', '2', 1),
+    ])
+
+    const social = await getRewindSocial(
+      '1',
+      [],
+      PERIOD,
+      options.isOthersHidden,
+    )
+
+    expect(social.watchBuddy).toBeNull()
   })
 
   it('finds who watched what the user asked for', async () => {

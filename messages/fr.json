@@ -328,6 +328,7 @@
         "comfort_watch": "Valeur sûre",
         "time_travel": "Voyage dans le temps",
         "discoveries": "Découvertes",
+        "just_one_episode": "Juste un épisode",
         "binge": "Plus gros marathon",
         "biggest_day": "Plus grosse journée",
         "habits_day": "Jour préféré",
@@ -346,7 +347,10 @@
         "personality": "Profil de spectateur",
         "summary": "Résumé",
         "trendsetter": "Précurseur",
-        "simulcast": "Simulcast ou rattrapage"
+        "watch_buddy": "Votre binôme",
+        "simulcast": "Simulcast ou rattrapage",
+        "comeback": "Le grand retour",
+        "missed_out": "Passé à côté"
       },
       "excludedGenres": "Genres exclus",
       "excludedGenresDescription": "Absents des classements de genres et de l'affinité de goûts. Séparez-les par des virgules, écrits comme dans Rewind",
@@ -716,6 +720,10 @@
       "decade": "Vous avez passé <share>{shareValue, number, percent}</share> de votre temps de visionnage dans <decade>les années {decadeValue}</decade>",
       "oldest": "Votre voyage le plus lointain remonte à <year>{yearValue}</year>, avec <title>{titleValue}</title>"
     },
+    "JustOneEpisode": {
+      "intro": "<count>{countValue, plural, one {# série est restée} other {# séries sont restées}}</count> à l’essai après un ou deux épisodes.",
+      "episodes": "{count, plural, one {# épisode} other {# épisodes}}"
+    },
     "Discoveries": {
       "shows": "Vous avez découvert <showsCount>{showsValue, number}</showsCount> <shows>{showsValue, plural, one {nouvelle série} other {nouvelles séries}}</shows>",
       "artists": "Vous avez découvert <artistsCount>{artistsValue, number}</artistsCount> <artists>{artistsValue, plural, one {nouvel artiste} other {nouveaux artistes}}</artists>",
@@ -991,9 +999,21 @@
         "none": "Ce fut un voyage inoubliable."
       }
     },
+    "WatchBuddy": {
+      "intro": "Vous et <user>{userValue}</user> avez regardé <count>{countValue, plural, one {# épisode} other {# épisodes}}</count> à moins de 48 heures d’écart.",
+      "alsoTasteMatch": "Votre meilleur accord de goûts, <user>{userValue}</user>, est aussi votre binôme : vous avez regardé <count>{countValue, plural, one {# épisode} other {# épisodes}}</count> à moins de 48 heures d’écart."
+    },
     "Trendsetter": {
       "count": "Sur {serverName}, vous avez lancé <count>{countValue, plural, one {# série} other {# séries}}</count> <first>avant tout le monde</first>",
       "followers": "{count, plural, one {# personne vous a suivi} other {# personnes vous ont suivi}}"
+    },
+    "Comeback": {
+      "intro": "Vous avez repris <title>{titleValue}</title>",
+      "detail": "Après <months>{monthsValue, plural, one {# mois} other {# mois}}</months> de pause"
+    },
+    "MissedOut": {
+      "intro": "Vous êtes passé à côté de <title>{titleValue}</title>",
+      "detail": "<count>{countValue, plural, one {# autre personne l’a regardé} other {# autres personnes l’ont regardé}}</count>. À votre tour ?"
     }
   },
   "MediaItem": {

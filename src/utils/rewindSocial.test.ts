@@ -6,6 +6,7 @@ import {
   getRequestsReach,
   getRequestsWatched,
   getServerYear,
+  getWatchBuddy,
 } from './rewindSocial'
 
 vi.mock('./getSettings', () => ({ default: vi.fn() }))
@@ -153,6 +154,68 @@ describe('getOnlyYou', () => {
 
   it('leaves out a user who watched nothing', () => {
     expect(getOnlyYou([play('coco-bob', BOB)], '1', MIN_PERCENT)).toBeNull()
+  })
+})
+
+describe('getWatchBuddy', () => {
+  it('ranks distinct episodes watched within 48 hours and ignores uncounted plays', () => {
+    const start = new Date('2026-06-01T20:00:00Z').getTime()
+    const at = (hours: number) => start + hours * HOUR_MS
+    const own = [1, 2, 3].map((episodeNumber) =>
+      episode(`alice-${episodeNumber}`, ALICE, 'Severance', {
+        episodeNumber,
+        startedAt: start,
+      }),
+    )
+    const plays = [
+      ...own,
+      episode('bob-1', BOB, 'Severance', {
+        episodeNumber: 1,
+        startedAt: at(47),
+      }),
+      episode('bob-1-rewatch', BOB, 'Severance', {
+        episodeNumber: 1,
+        startedAt: at(40),
+      }),
+      episode('bob-2', BOB, 'Severance', {
+        episodeNumber: 2,
+        startedAt: at(48),
+      }),
+      episode('bob-3-short', BOB, 'Severance', {
+        episodeNumber: 3,
+        startedAt: at(47),
+        percentComplete: 10,
+      }),
+      episode('carol-2', CAROL, 'Severance', {
+        episodeNumber: 2,
+        startedAt: at(47),
+        avatar: 'https://plex.tv/users/3/avatar',
+      }),
+      episode('carol-3', CAROL, 'Severance', {
+        episodeNumber: 3,
+        startedAt: at(47),
+      }),
+    ]
+
+    expect(getWatchBuddy(plays, '1', MIN_PERCENT)).toEqual({
+      userId: '3',
+      name: 'Carol',
+      image: 'https://plex.tv/users/3/avatar',
+      episodes: 2,
+    })
+  })
+
+  it('returns no buddy when no other person watched a matching episode', () => {
+    const own = episode('alice', ALICE, 'Severance', {
+      episodeNumber: 1,
+      startedAt: 0,
+    })
+    const other = episode('bob', BOB, 'Severance', {
+      episodeNumber: 1,
+      startedAt: 48 * HOUR_MS,
+    })
+
+    expect(getWatchBuddy([own, other], '1', MIN_PERCENT)).toBeNull()
   })
 })
 

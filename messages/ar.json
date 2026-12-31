@@ -328,6 +328,7 @@
         "comfort_watch": "المشاهدة المريحة",
         "time_travel": "السفر عبر الزمن",
         "discoveries": "الاكتشافات",
+        "just_one_episode": "حلقة أو حلقتان فقط",
         "binge": "أطول جلسة مشاهدة متواصلة",
         "biggest_day": "اليوم الأكثر نشاطًا",
         "habits_day": "اليوم المفضل",
@@ -346,7 +347,10 @@
         "personality": "شخصية المشاهدة",
         "summary": "الملخص",
         "trendsetter": "السبّاق",
-        "simulcast": "البث المتزامن أم اللحاق"
+        "watch_buddy": "رفيق المشاهدة",
+        "simulcast": "البث المتزامن أم اللحاق",
+        "comeback": "العودة الكبرى",
+        "missed_out": "فاتك هذا"
       },
       "excludedGenres": "الأنواع المستبعدة",
       "excludedGenresDescription": "لا تظهر في ترتيب الأنواع ولا في توافق الأذواق. افصل بينها بفاصلة إنجليزية (,) واكتبها كما تظهر في Rewind",
@@ -716,6 +720,10 @@
       "decade": "قضيت <share>{shareValue, number, percent}</share> من وقت مشاهدتك مع أعمال <decade>عقد {decadeValue}</decade>",
       "oldest": "أبعد ما عدت إليه كان عام <year>{yearValue}</year>، مع <title>{titleValue}</title>"
     },
+    "JustOneEpisode": {
+      "intro": "<count>{countValue, plural, zero {# مسلسل} one {مسلسل واحد} two {مسلسلان} few {# مسلسلات} many {# مسلسلًا} other {# مسلسل}}</count> بقي في مرحلة التجربة بعد حلقة أو حلقتين.",
+      "episodes": "{count, plural, zero {# حلقة} one {حلقة واحدة} two {حلقتين} few {# حلقات} many {# حلقة} other {# حلقة}}"
+    },
     "Discoveries": {
       "shows": "اكتشفت <showsCount>{showsValue, number}</showsCount> <shows>{showsValue, plural, one {مسلسلًا جديدًا} two {مسلسلين جديدين} few {مسلسلات جديدة} many {مسلسلًا جديدًا} other {مسلسل جديد}}</shows>",
       "artists": "اكتشفت <artistsCount>{artistsValue, number}</artistsCount> <artists>{artistsValue, plural, one {فنانًا جديدًا} two {فنانَين جديدَين} few {فنانين جددًا} many {فنانًا جديدًا} other {فنان جديد}}</artists>",
@@ -991,9 +999,21 @@
         "none": "كانت رحلة لا تُنسى."
       }
     },
+    "WatchBuddy": {
+      "intro": "شاهدت أنت و<user>{userValue}</user> <count>{countValue, plural, zero {# حلقة مشتركة} one {حلقة مشتركة واحدة} two {حلقتين مشتركتين} few {# حلقات مشتركة} many {# حلقة مشتركة} other {# حلقة مشتركة}}</count> بفارق أقل من 48 ساعة.",
+      "alsoTasteMatch": "أكثر من يشاركك ذوقك، <user>{userValue}</user>، هو أيضًا رفيق مشاهدتك: شاهدتما <count>{countValue, plural, zero {# حلقة} one {حلقة واحدة} two {حلقتين} few {# حلقات} many {# حلقة} other {# حلقة}}</count> بفارق أقل من 48 ساعة."
+    },
     "Trendsetter": {
       "count": "على {serverName} بدأت <count>{countValue, plural, zero {# مسلسل} one {مسلسلًا واحدًا} two {مسلسلين} few {# مسلسلات} many {# مسلسلًا} other {# مسلسل}}</count> <first>قبل الجميع</first>",
       "followers": "{count, plural, zero {# شخص تبعك} one {تبعك شخص واحد} two {تبعك شخصان} few {تبعك # أشخاص} many {تبعك # شخصًا} other {تبعك # شخص}}"
+    },
+    "Comeback": {
+      "intro": "عدت إلى <title>{titleValue}</title>",
+      "detail": "بعد توقف دام <months>{monthsValue, plural, zero {# شهر} one {شهرًا واحدًا} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}}</months>"
+    },
+    "MissedOut": {
+      "intro": "فاتك <title>{titleValue}</title>",
+      "detail": "شاهده <count>{countValue, plural, zero {# شخص آخر} one {شخص آخر} two {شخصان آخران} few {# أشخاص آخرين} many {# شخصًا آخر} other {# شخص آخر}}</count>. هل حان دورك؟"
     }
   },
   "MediaItem": {

@@ -391,6 +391,12 @@ function getStoryTitle(
       return titleMoments.timeTravel?.oldest.item
     case 'discoveries':
       return titleMoments.discoveries?.top?.item
+    case 'just_one_episode':
+      return titleMoments.justOneEpisode?.shows[0]?.card.item
+    case 'comeback':
+      return userRewind.comeback?.item
+    case 'missed_out':
+      return userRewind.missedOut?.item
     case 'binge':
       return moments.binge?.item
     case 'only_you':

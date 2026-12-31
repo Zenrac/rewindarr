@@ -235,9 +235,9 @@ export function getMonthlyPlaybackHighlights(
         topDuration: Math.round(top!.duration / 1000),
         topPlay: top!.play,
         otherPlays: rest
-          .slice(0, 12)
+          .slice(0, 16)
           .map(({ play }) => ({ ...describePlay(play), play })),
-        moreCount: Math.max(0, rest.length - 12),
+        moreCount: Math.max(0, rest.length - 16),
       }
     })
 }

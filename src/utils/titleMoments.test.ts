@@ -10,6 +10,8 @@ import {
   getComfortWatch,
   getDiscoveries,
   getGaveUp,
+  getTriedShows,
+  isSeenInFull,
   getTimeTravel,
   getTitleMoments,
   getTopHeadlines,
@@ -450,6 +452,68 @@ describe('getGaveUp', () => {
   })
 })
 
+describe('getTriedShows', () => {
+  it('counts distinct counted episodes and leaves only recent first tries out', () => {
+    const plays = [
+      episode('trial-1', '2026-02-01', 'Trial', [1, 1]),
+      episode('trial-rewatch', '2026-02-02', 'Trial', [1, 1]),
+      episode('trial-2', '2026-02-03', 'Trial', [1, 2]),
+      episode('single', '2026-03-01', 'Single', [1, 1]),
+      episode('under-threshold', '2026-03-02', 'Under threshold', [1, 1]),
+      episode('under-threshold-2', '2026-03-03', 'Under threshold', [1, 2], {
+        percentComplete: 10,
+      }),
+      episode('another', '2026-03-04', 'Another', [1, 1], {
+        durationMs: 20 * MINUTE,
+      }),
+      episode('extra', '2026-04-01', 'Extra', [1, 1]),
+      episode('extra-2', '2026-04-02', 'Extra', [1, 2]),
+      episode('extra-3', '2026-04-03', 'Extra', [1, 3]),
+      episode('still-watching', '2026-10-30', 'Still watching', [1, 1]),
+      episode('old-first', '2025-01-01', 'Old first', [1, 1]),
+      episode('old-in-period', '2026-02-01', 'Old first', [1, 2]),
+    ]
+    const period = plays.filter(({ id }) => id !== 'old-first')
+    const result = getTriedShows(period, plays, MIN_PERCENT, NOW)
+
+    expect(result?.count).toBe(4)
+    expect(result?.shows).toHaveLength(4)
+    expect(result?.shows).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          play: expect.objectContaining({ id: 'trial-2' }),
+          episodes: 2,
+        }),
+        expect.objectContaining({
+          play: expect.objectContaining({ id: 'single' }),
+          episodes: 1,
+        }),
+        expect.objectContaining({
+          play: expect.objectContaining({ id: 'under-threshold' }),
+          episodes: 1,
+        }),
+      ]),
+    )
+  })
+
+  it('leaves out shows without a counted episode in the period or a two-week pause', () => {
+    const recent = episode('recent', '2026-10-30', 'Recent', [1, 1])
+    const old = episode('old', '2025-01-01', 'Old', [1, 1])
+
+    expect(getTriedShows([recent], [recent, old], MIN_PERCENT, NOW)).toBeNull()
+  })
+})
+
+describe('isSeenInFull', () => {
+  it('takes only an ended series with every episode watched', () => {
+    const ova = { status: 'Ended', number_of_episodes: 2 }
+
+    expect(isSeenInFull(2, ova)).toBe(true)
+    expect(isSeenInFull(1, ova)).toBe(false)
+    expect(isSeenInFull(2, { ...ova, status: 'Returning Series' })).toBe(false)
+  })
+})
+
 describe('getTopHeadlines', () => {
   const row = (title: string) => ({ ...EMPTY_ROW, title })
   const top = {
@@ -543,6 +607,52 @@ describe('getTitleMoments', () => {
       top: { item: { title: 'Severance' }, type: 'show', duration: '30 min' },
     })
     expect(moments.gaveUp).toBeNull()
+  })
+
+  it('turns tried shows into linked cards with distinct episode counts', async () => {
+    const pilot = episode('pilot', '2026-03-01', 'The Pilot', [1, 1])
+    const moments = await getTitleMoments(
+      [pilot],
+      [pilot],
+      new Date(NOW + 1).toISOString(),
+    )
+
+    expect(moments.justOneEpisode).toEqual({
+      count: 1,
+      shows: [
+        {
+          card: {
+            item: expect.objectContaining({ title: 'The Pilot' }),
+            type: 'show',
+          },
+          episodes: 1,
+        },
+      ],
+      rest: [],
+      more: 0,
+    })
+  })
+
+  it('keeps tried-show cards after the four detailed entries for the poster row', async () => {
+    const plays = Array.from({ length: 6 }, (_, i) =>
+      episode(`trial-${i}`, '2026-03-01', `Trial ${i}`, [1, 1]),
+    )
+    const moments = await getTitleMoments(
+      plays,
+      plays,
+      new Date(NOW + 1).toISOString(),
+    )
+
+    expect(moments.justOneEpisode?.count).toBe(6)
+    expect(moments.justOneEpisode?.shows).toHaveLength(4)
+    expect(moments.justOneEpisode?.rest).toHaveLength(2)
+    expect(
+      new Set([
+        ...moments.justOneEpisode!.shows.map(({ card }) => card.item.title),
+        ...moments.justOneEpisode!.rest.map(({ item }) => item.title),
+      ]).size,
+    ).toBe(6)
+    expect(moments.justOneEpisode?.more).toBe(2)
   })
 
   it("gives the cards the user's plays and watch time in the period", async () => {

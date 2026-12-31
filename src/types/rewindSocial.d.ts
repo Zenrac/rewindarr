@@ -6,6 +6,17 @@ export type SocialItem = {
   type: 'movie' | 'show'
 }
 
+export type WatchBuddy = {
+  name: string
+  image: string | null
+  episodes: number
+  isTasteMatch: boolean
+}
+
+export type WatchBuddyData = Omit<WatchBuddy, 'isTasteMatch'> & {
+  userId: string
+}
+
 // How the user's year compares with everyone else's, without naming anyone
 export type RewindSocial = {
   // The titles the user watched that nobody else did. Null without any, or
@@ -43,4 +54,12 @@ export type RewindSocial = {
     movie: SocialItem | null
     show: SocialItem | null
   } | null
+  // The person who watched the most of the same episodes within 48 hours
+  watchBuddy: WatchBuddy | null
+}
+
+// The server-side result keeps the user ID only long enough to compare the
+// buddy with the taste match before sending the story data to the client.
+export type RewindSocialData = Omit<RewindSocial, 'watchBuddy'> & {
+  watchBuddy: WatchBuddyData | null
 }

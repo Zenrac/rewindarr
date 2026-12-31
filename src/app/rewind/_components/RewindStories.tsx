@@ -26,6 +26,7 @@ import StoryAudio from './Stories/Audio'
 import StoryAudioTop from './Stories/AudioTop'
 import StoryBiggestDay from './Stories/BiggestDay'
 import StoryBinge from './Stories/Binge'
+import StoryComeback from './Stories/Comeback'
 import StoryComfortWatch from './Stories/ComfortWatch'
 import StoryDiscoveries from './Stories/Discoveries'
 import StoryFirstOfMonth from './Stories/FirstOfMonth'
@@ -33,8 +34,10 @@ import StoryFirstPlay from './Stories/FirstPlay'
 import StoryGoodbye from './Stories/Goodbye'
 import StoryHabitsDay from './Stories/HabitsDay'
 import StoryHabitsHour from './Stories/HabitsHour'
+import StoryJustOneEpisode from './Stories/JustOneEpisode'
 import StoryLanguages from './Stories/Languages'
 import StoryLibraries from './Stories/Libraries'
+import StoryMissedOut from './Stories/MissedOut'
 import StoryMonths from './Stories/Months'
 import StoryMovies from './Stories/Movies'
 import StoryMoviesActors from './Stories/MoviesActors'
@@ -60,6 +63,7 @@ import StoryTimeTravel from './Stories/TimeTravel'
 import StoryTotal from './Stories/Total'
 import StoryTrendsetter from './Stories/Trendsetter'
 import StoryUsersTop from './Stories/UsersTop'
+import StoryWatchBuddy from './Stories/WatchBuddy'
 import StoryWelcome from './Stories/Welcome'
 import StoryYearOverYear from './Stories/YearOverYear'
 import { getStoryArt } from './storyArt'
@@ -323,6 +327,51 @@ function getStories(
     ...(userRewind.genres.movies.length && hasMovieLibraries
       ? [createStory('movies_genres', StoryMoviesGenres)]
       : []),
+    ...(userRewind.duration.user && hasAudioLibraries && userRewind.audio.top[0]
+      ? [createStory('audio', StoryAudio)]
+      : []),
+    // The music story names the top track, so the top artists show even when
+    // there's only one
+    ...(userRewind.audio.top.length && hasAudioLibraries
+      ? [createStory('audio_top', StoryAudioTop)]
+      : []),
+    ...(userRewind.moments.monthly ? [createStory('months', StoryMonths)] : []),
+    // After the top lists, as its posters would give them away
+    ...(userRewind.monthlyHighlights.length >= 2
+      ? [createStory('first_of_month', StoryFirstOfMonth)]
+      : []),
+    ...(userRewind.moments.binge ? [createStory('binge', StoryBinge)] : []),
+    ...(userRewind.moments.biggestDay
+      ? [createStory('biggest_day', StoryBiggestDay)]
+      : []),
+    ...(userRewind.habits.peakDayIndex !== null
+      ? [createStory('habits_day', StoryHabitsDay)]
+      : []),
+    ...(userRewind.habits.peakHour !== null
+      ? [createStory('habits_hour', StoryHabitsHour)]
+      : []),
+    ...(userRewind.playback.platforms.length
+      ? [createStory('platform', StoryPlatform)]
+      : []),
+    ...(userRewind.playback.audioLanguages.length ||
+    userRewind.playback.subtitleLanguages.length
+      ? [createStory('languages', StoryLanguages)]
+      : []),
+    ...(userRewind.titleMoments.comfortWatch
+      ? [createStory('comfort_watch', StoryComfortWatch)]
+      : []),
+    ...(userRewind.titleMoments.timeTravel
+      ? [createStory('time_travel', StoryTimeTravel)]
+      : []),
+    ...(userRewind.titleMoments.discoveries || userRewind.titleMoments.gaveUp
+      ? [createStory('discoveries', StoryDiscoveries)]
+      : []),
+    ...(userRewind.titleMoments.justOneEpisode
+      ? [createStory('just_one_episode', StoryJustOneEpisode)]
+      : []),
+    ...(userRewind.comeback && hasShowLibraries
+      ? [createStory('comeback', StoryComeback)]
+      : []),
     ...(userRewind.anime?.studios.length
       ? [createStory('studios', StoryStudios)]
       : []),
@@ -347,47 +396,18 @@ function getStories(
     ...(animePickGroups.high.length
       ? [createStory('anime_high', StoryAnimeHigh)]
       : []),
-    ...(userRewind.duration.user && hasAudioLibraries && userRewind.audio.top[0]
-      ? [createStory('audio', StoryAudio)]
-      : []),
-    // The music story names the top track, so the top artists show even when
-    // there's only one
-    ...(userRewind.audio.top.length && hasAudioLibraries
-      ? [createStory('audio_top', StoryAudioTop)]
-      : []),
-    ...(userRewind.moments.monthly ? [createStory('months', StoryMonths)] : []),
-    // After the top lists, as its posters would give them away
-    ...(userRewind.monthlyHighlights.length >= 2
-      ? [createStory('first_of_month', StoryFirstOfMonth)]
-      : []),
-    ...(userRewind.titleMoments.comfortWatch
-      ? [createStory('comfort_watch', StoryComfortWatch)]
-      : []),
-    ...(userRewind.titleMoments.timeTravel
-      ? [createStory('time_travel', StoryTimeTravel)]
-      : []),
-    ...(userRewind.titleMoments.discoveries || userRewind.titleMoments.gaveUp
-      ? [createStory('discoveries', StoryDiscoveries)]
-      : []),
-    ...(userRewind.moments.binge ? [createStory('binge', StoryBinge)] : []),
-    ...(userRewind.moments.biggestDay
-      ? [createStory('biggest_day', StoryBiggestDay)]
-      : []),
-    ...(userRewind.habits.peakDayIndex !== null
-      ? [createStory('habits_day', StoryHabitsDay)]
-      : []),
-    ...(userRewind.habits.peakHour !== null
-      ? [createStory('habits_hour', StoryHabitsHour)]
-      : []),
+    // The other users and the server come after the viewer's own stories
     ...(userRewind.genres.match
       ? [createStory('taste_match', StoryTasteMatch)]
       : []),
-    ...(userRewind.social.onlyYou
-      ? [createStory('only_you', StoryOnlyYou)]
+    ...(userRewind.social.watchBuddy
+      ? [createStory('watch_buddy', StoryWatchBuddy)]
       : []),
-    // The other users and the server come after the viewer's own stories
     ...(userRewind.trendsetter && hasShowLibraries
       ? [createStory('trendsetter', StoryTrendsetter)]
+      : []),
+    ...(userRewind.social.onlyYou
+      ? [createStory('only_you', StoryOnlyYou)]
       : []),
     ...(userRewind.usersTop && userRewind.usersTop.length > 1
       ? [createStory('users_top', StoryUsersTop)]
@@ -404,15 +424,11 @@ function getStories(
     ...(userRewind.libraries_total_size
       ? [createStory('libraries', StoryLibraries)]
       : []),
+    ...(userRewind.missedOut
+      ? [createStory('missed_out', StoryMissedOut)]
+      : []),
     ...(userRewind.firstPlay
       ? [createStory('first_play', StoryFirstPlay)]
-      : []),
-    ...(userRewind.playback.platforms.length
-      ? [createStory('platform', StoryPlatform)]
-      : []),
-    ...(userRewind.playback.audioLanguages.length ||
-    userRewind.playback.subtitleLanguages.length
-      ? [createStory('languages', StoryLanguages)]
       : []),
     ...(userRewind.personality
       ? [createStory('personality', StoryPersonality)]

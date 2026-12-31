@@ -44,4 +44,14 @@ export type TitleMoments = {
     // How far the user got, from 0 to 1
     percent: number
   } | null
+  // Series first tried this period, with only one or two counted episodes
+  // and at least two weeks without another counted episode
+  justOneEpisode: {
+    count: number
+    shows: { card: TitleCard; episodes: number }[]
+    // The remaining show posters, below the detailed list
+    rest: TitleCard[]
+    // How many shows remain after the detailed list
+    more: number
+  } | null
 }

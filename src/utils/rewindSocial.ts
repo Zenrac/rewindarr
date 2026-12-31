@@ -1,4 +1,5 @@
 import { PlayMediaType } from '@/types/playHistory'
+import { WatchBuddyData } from '@/types/rewindSocial'
 import { HistoryPlay } from '@/types/statsSource'
 import { orderBy, sumBy, uniqBy } from 'lodash'
 import { getMediaUserIds, SeerrRequestItem } from './fetchSeerr'
@@ -72,6 +73,7 @@ const COMPLETED_STATUS = 5
 const PRESENT_MEDIA_STATUSES = [4, 5]
 // And for one that came to it: there, or deleted since
 const ADDED_MEDIA_STATUSES = [...PRESENT_MEDIA_STATUSES, 7]
+const WATCH_BUDDY_WINDOW_MS = 48 * 60 * 60 * 1000
 
 function getDuration(plays: HistoryPlay[]): number {
   return Math.round(sumBy(plays, 'durationMs') / 1000)
@@ -415,4 +417,145 @@ export function getServerYear(
     movie: getTop('movie'),
     show: getTop('episode'),
   }
+}
+
+function getEpisodeMatchKey(play: HistoryPlay): string | null {
+  const show =
+    play.showMediaId ??
+    play.grandparentRatingKey ??
+    play.showTitle?.trim().toLowerCase()
+
+  if (show && play.seasonNumber !== null && play.episodeNumber !== null) {
+    return `${show}|${play.seasonNumber}x${play.episodeNumber}`
+  }
+
+  const episode = play.ratingKey ?? play.mediaId
+
+  if (episode) {
+    return `${show ?? 'episode'}|${episode}`
+  }
+
+  return null
+}
+
+function watchedWithin48Hours(own: number[], other: number[]): boolean {
+  const ownTimes = [...own].sort((a, b) => a - b)
+  const otherTimes = [...other].sort((a, b) => a - b)
+
+  let ownIndex = 0
+  let otherIndex = 0
+
+  while (ownIndex < ownTimes.length && otherIndex < otherTimes.length) {
+    const difference = ownTimes[ownIndex] - otherTimes[otherIndex]
+
+    if (Math.abs(difference) < WATCH_BUDDY_WINDOW_MS) {
+      return true
+    }
+
+    if (difference < 0) {
+      ownIndex++
+    } else {
+      otherIndex++
+    }
+  }
+
+  return false
+}
+
+export function getWatchBuddy(
+  plays: HistoryPlay[],
+  userId: string,
+  minPercent: number,
+): WatchBuddyData | null {
+  const byEpisode = new Map<string, Map<string, number[]>>()
+  const names = new Map<string, { name: string; startedAt: number }>()
+  const avatars = new Map<string, { image: string; startedAt: number }>()
+
+  for (const play of plays) {
+    if (
+      play.mediaType !== 'episode' ||
+      !play.userId ||
+      !isCountedPlay(play, minPercent)
+    ) {
+      continue
+    }
+
+    const episode = getEpisodeMatchKey(play)
+
+    if (!episode) {
+      continue
+    }
+
+    const users = byEpisode.get(episode) ?? new Map<string, number[]>()
+    const times = users.get(play.userId) ?? []
+
+    times.push(play.startedAt)
+    users.set(play.userId, times)
+    byEpisode.set(episode, users)
+
+    const name = play.userName.trim()
+    const knownName = names.get(play.userId)
+
+    if (
+      play.userId !== userId &&
+      name &&
+      (!knownName || play.startedAt > knownName.startedAt)
+    ) {
+      names.set(play.userId, { name, startedAt: play.startedAt })
+    }
+
+    const knownAvatar = avatars.get(play.userId)
+
+    if (
+      play.userId !== userId &&
+      play.avatar &&
+      (!knownAvatar || play.startedAt > knownAvatar.startedAt)
+    ) {
+      avatars.set(play.userId, {
+        image: play.avatar,
+        startedAt: play.startedAt,
+      })
+    }
+  }
+
+  const counts = new Map<string, number>()
+
+  for (const users of byEpisode.values()) {
+    const own = users.get(userId)
+
+    if (!own) {
+      continue
+    }
+
+    for (const [otherId, other] of users) {
+      if (
+        otherId !== userId &&
+        names.has(otherId) &&
+        watchedWithin48Hours(own, other)
+      ) {
+        counts.set(otherId, (counts.get(otherId) ?? 0) + 1)
+      }
+    }
+  }
+
+  const [buddy] = orderBy(
+    [...counts].flatMap(([id, episodes]) => {
+      const name = names.get(id)?.name
+
+      return name
+        ? [
+            {
+              userId: id,
+              name,
+              image: avatars.get(id)?.image ?? null,
+              episodes,
+            },
+          ]
+        : []
+    }),
+    ['episodes', 'name'],
+    ['desc', 'asc'],
+  )
+
+  return buddy ?? null
 }

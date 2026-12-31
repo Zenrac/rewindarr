@@ -328,6 +328,7 @@
         "comfort_watch": "До чого ви поверталися",
         "time_travel": "Подорож у часі",
         "discoveries": "Відкриття",
+        "just_one_episode": "Лише одна чи дві серії",
         "binge": "Найдовший серіальний марафон",
         "biggest_day": "Рекорд дня",
         "habits_day": "Улюблений день",
@@ -346,7 +347,10 @@
         "personality": "Ваш глядацький тип",
         "summary": "Підсумок",
         "trendsetter": "Першовідкривач",
-        "simulcast": "Симулкаст чи надолуження"
+        "watch_buddy": "Ваш партнер перегляду",
+        "simulcast": "Симулкаст чи надолуження",
+        "comeback": "Велике повернення",
+        "missed_out": "Ви це пропустили"
       },
       "excludedGenres": "Виключені жанри",
       "excludedGenresDescription": "Не враховуються в рейтингах жанрів і збігу смаків. Розділяйте комами й пишіть так, як їх показує Rewind",
@@ -716,6 +720,10 @@
       "decade": "На твори <decade>{decadeValue}-х</decade> припало <share>{shareValue, number, percent}</share> часу перегляду",
       "oldest": "Найдавніша зупинка — <year>{yearValue} рік</year> із <title>«{titleValue}»</title>"
     },
+    "JustOneEpisode": {
+      "intro": "<count>{countValue, plural, one {# серіал залишився} few {# серіали залишилися} many {# серіалів залишилося} other {# серіалу залишилося}}</count> на етапі проби після однієї чи двох серій.",
+      "episodes": "{count, plural, one {# серія} few {# серії} many {# серій} other {# серії}}"
+    },
     "Discoveries": {
       "shows": "Ви відкрили для себе <showsCount>{showsValue, number}</showsCount> <shows>{showsValue, plural, one {новий серіал} few {нові серіали} many {нових серіалів} other {нових серіалів}}</shows>",
       "artists": "Ви відкрили для себе <artistsCount>{artistsValue, number}</artistsCount> <artists>{artistsValue, plural, one {нового виконавця} few {нових виконавців} many {нових виконавців} other {нових виконавців}}</artists>",
@@ -991,9 +999,21 @@
         "none": "Ця подорож точно запам’ятається."
       }
     },
+    "WatchBuddy": {
+      "intro": "Ви та <user>{userValue}</user> переглянули <count>{countValue, plural, one {# спільний епізод} few {# спільні епізоди} many {# спільних епізодів} other {# спільного епізоду}}</count> з різницею менш ніж 48 годин.",
+      "alsoTasteMatch": "Людина з найбільш схожим смаком, <user>{userValue}</user>, також ваш партнер перегляду: ви подивилися <count>{countValue, plural, one {# епізод} few {# епізоди} many {# епізодів} other {# епізоду}}</count> з різницею менш ніж 48 годин."
+    },
     "Trendsetter": {
       "count": "На {serverName} ви почали <count>{countValue, plural, one {# серіал} few {# серіали} many {# серіалів} other {# серіалу}}</count> <first>раніше за всіх</first>",
       "followers": "{count, plural, one {# людина пішла за вами} few {# людини пішли за вами} many {# людей пішли за вами} other {# людини пішли за вами}}"
+    },
+    "Comeback": {
+      "intro": "Ви повернулися до <title>{titleValue}</title>",
+      "detail": "Після перерви: <months>{monthsValue, plural, one {# місяць} few {# місяці} many {# місяців} other {# місяця}}</months>"
+    },
+    "MissedOut": {
+      "intro": "Ви пропустили <title>{titleValue}</title>",
+      "detail": "Це переглянули <count>{countValue, plural, one {# інша людина} few {# інші людини} many {# інших людей} other {# іншої людини}}</count>. Тепер ваша черга?"
     }
   },
   "MediaItem": {

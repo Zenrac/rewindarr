@@ -5,6 +5,7 @@ import { MegaphoneIcon } from '@heroicons/react/24/outline'
 import { useTranslations } from 'next-intl'
 import RewindCat from '../RewindCat'
 import RewindStat from '../RewindStat'
+import StoryShowFitList from './StoryShowFitList'
 
 export default function StoryTrendsetter({
   userRewind,
@@ -30,7 +31,7 @@ export default function StoryTrendsetter({
         </p>
       </RewindStat>
       <RewindStat step={1} noScale>
-        <ul className='space-y-3 text-base leading-normal font-normal tracking-normal'>
+        <ul className='space-y-2 text-sm leading-normal font-normal tracking-normal'>
           {trendsetter.top.map(({ item, followers }) => (
             <li key={item.title}>
               <MediaItems
@@ -40,13 +41,26 @@ export default function StoryTrendsetter({
                 settings={settings}
                 isRanked={false}
                 activeStats={[]}
+                subtitle={t('followers', { count: followers })}
               />
-              <p className='mt-1 text-sm text-neutral-300'>
-                {t('followers', { count: followers })}
-              </p>
             </li>
           ))}
         </ul>
+
+        {(trendsetter.rest.length > 0 ||
+          trendsetter.count > trendsetter.top.length) && (
+          <StoryShowFitList
+            items={trendsetter.rest.map(({ item }) => item)}
+            extra={Math.max(
+              trendsetter.count -
+                trendsetter.top.length -
+                trendsetter.rest.length,
+              0,
+            )}
+            mediaServer={userRewind.media_server}
+            settings={settings}
+          />
+        )}
       </RewindStat>
     </>
   )
