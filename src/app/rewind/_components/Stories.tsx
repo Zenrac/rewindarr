@@ -14,6 +14,8 @@ import {
   ArrowsPointingOutIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ForwardIcon,
+  MusicalNoteIcon,
   PauseIcon,
   PlayIcon,
   SpeakerWaveIcon,
@@ -80,6 +82,8 @@ type StoryView = {
 
 type Props = {
   stories: Story[]
+  // What each track is from, by its URL
+  musicLabels?: Record<string, string>
   // The admin's, until the viewer turns autoplay on or off themselves
   isAutoplayDefault?: boolean
   autoplaySpeed?: AutoplaySpeed
@@ -140,6 +144,7 @@ function getServerIsHidden() {
 
 export default function Stories({
   stories,
+  musicLabels,
   isAutoplayDefault = false,
   autoplaySpeed = 'normal',
 }: Props) {
@@ -208,7 +213,11 @@ export default function Stories({
       !!story.stepMusic?.some(({ music }) => music.length > 0),
   )
   const waitForInteraction = useCallback(() => setIsSoundBlocked(true), [])
-  const { unlock } = useStoryMusic({
+  const {
+    unlock,
+    track,
+    skip: skipTrack,
+  } = useStoryMusic({
     sources: getStepMusic(
       currentStory?.music ?? NO_MUSIC,
       currentStory?.stepMusic ?? NO_STEP_MUSIC,
@@ -767,7 +776,30 @@ export default function Stories({
           </StoryRestartContext>
         </div>
 
-        <div className='mt-4 flex justify-between gap-2' inert={!!isIntroShown}>
+        {/* Keeps its room without a name, so the story doesn't move */}
+        {hasMusic && (
+          <div
+            className='mt-2 flex h-7 items-center justify-center gap-2 text-sm text-neutral-300'
+            inert={!!isIntroShown}
+          >
+            {isSoundAudible && track && musicLabels?.[track] && (
+              <>
+                <MusicalNoteIcon className='size-4 shrink-0' />
+                <span className='truncate'>{musicLabels[track]}</span>
+                <button
+                  type='button'
+                  className='shrink-0 cursor-pointer p-1 hover:text-white'
+                  onClick={skipTrack}
+                  aria-label={t('nextTrack')}
+                >
+                  <ForwardIcon className='size-4' />
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        <div className='mt-2 flex justify-between gap-2' inert={!!isIntroShown}>
           <div className='icon-button-group'>
             <button
               className='icon-button'

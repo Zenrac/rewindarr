@@ -601,6 +601,7 @@
       "reload": "Reload this page in a few minutes to see them."
     },
     "Stories": {
+      "nextTrack": "Next track",
       "goToStory": "Go to story {index}",
       "previous": "Previous",
       "next": "Next",

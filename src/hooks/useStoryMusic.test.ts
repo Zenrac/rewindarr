@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createStoryMusicController,
   fadeTo,
-  getCarriedTrack,
+  getMusicQueue,
   getNextMusicSource,
   HANDOFF_TIMEOUT_MS,
   pickPlayerSlot,
@@ -328,18 +328,19 @@ describe('getNextMusicSource after a track ends', () => {
   })
 })
 
-describe('getCarriedTrack', () => {
+describe('getMusicQueue', () => {
   const recent = [['season-a', 'season-b'], ['older']]
 
-  it('carries on with the previous story’s music', () => {
-    expect(getCarriedTrack(recent, [], [], null)).toBe('season-a')
-    expect(getCarriedTrack(recent, [], [], 'season-a')).toBe('season-b')
+  it('goes on past a story’s own music before starting over', () => {
+    const queue = getMusicQueue(recent[0], recent, ['older', 'other'])
+
+    expect(queue).toEqual(['season-a', 'season-b', 'older', 'other'])
+    expect(getNextMusicSource(queue, [], 'season-b')).toBe('older')
+    expect(getNextMusicSource(queue, [], 'other')).toBe('season-a')
   })
 
-  it('only goes further back once that list has nothing left', () => {
-    expect(getCarriedTrack(recent, [], ['season-a', 'season-b'], null)).toBe(
-      'older',
-    )
+  it('carries on with the previous story’s music', () => {
+    expect(getMusicQueue([], recent, [])[0]).toBe('season-a')
   })
 })
 

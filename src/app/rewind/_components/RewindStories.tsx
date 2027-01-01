@@ -114,6 +114,8 @@ export type RewindThemes = {
 export type RewindData = {
   userRewind: UserRewind
   themes: RewindThemes
+  // What each theme or track is from, by its URL
+  musicLabels: Record<string, string>
 }
 
 type Props = {
@@ -168,6 +170,7 @@ export default function RewindStories({
       {settings.rewind.isSnowActive && <Snow />}
       <Stories
         stories={stories}
+        musicLabels={rewind?.musicLabels}
         isAutoplayDefault={settings.rewind.isAutoplayActive}
         autoplaySpeed={settings.rewind.autoplaySpeed}
       />

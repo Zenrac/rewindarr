@@ -82,23 +82,15 @@ export function getNextMusicSource(
   )
 }
 
-// For a story without music of its own: the previous one's carries on, down
-// its own list, and an older story's only once that list has nothing left
-export function getCarriedTrack(
+// What a story goes through, as its tracks end or are skipped: its own music,
+// then what earlier stories played, then the rest of the Rewind's. A story
+// without music of its own carries on with the previous one's.
+export function getMusicQueue(
+  sources: string[],
   recent: string[][],
   fallbackSources: string[],
-  failed: string[],
-  lastEnded: string | null,
-): string | null {
-  for (const list of [...recent, fallbackSources]) {
-    const track = getNextMusicSource(list, failed, lastEnded)
-
-    if (track) {
-      return track
-    }
-  }
-
-  return null
+): string[] {
+  return [...new Set([...sources, ...recent.flat(), ...fallbackSources])]
 }
 
 function canSeekTo(audio: HTMLAudioElement, target: number): boolean {
@@ -595,17 +587,30 @@ export default function useStoryMusic({
   const onBlockedRef = useRef(onBlocked)
   const [failed, setFailed] = useState<string[]>([])
   const [lastEnded, setLastEnded] = useState<string | null>(null)
-  const current = getNextMusicSource(sources, failed, lastEnded)
   // What the stories with music played, latest first
   const [recent, setRecent] = useState<string[][]>([])
   const key = sources.join()
+  // The list that `lastEnded` is a place in
+  const [placeKey, setPlaceKey] = useState(key)
 
-  if (current && recent[0]?.join() !== key) {
+  // A story with other music starts on its own first track
+  if (sources.length && placeKey !== key) {
+    setPlaceKey(key)
+    setLastEnded(null)
+  }
+
+  if (
+    sources.some((url) => !failed.includes(url)) &&
+    recent[0]?.join() !== key
+  ) {
     setRecent([sources, ...recent.filter((list) => list.join() !== key)])
   }
 
-  const track =
-    current ?? getCarriedTrack(recent, fallbackSources, failed, lastEnded)
+  const track = getNextMusicSource(
+    getMusicQueue(sources, recent, fallbackSources),
+    failed,
+    lastEnded,
+  )
   const next =
     upcoming
       .map((list) => getNextMusicSource(list, failed, null))
@@ -654,7 +659,10 @@ export default function useStoryMusic({
     }
   }, [])
 
-  return { unlock }
+  // On to the next source, as when the track ends
+  const skip = useCallback(() => setLastEnded(track), [track])
+
+  return { unlock, track, skip }
 }
 
 export function pickPlayerSlot<

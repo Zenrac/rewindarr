@@ -601,6 +601,7 @@
       "reload": "Odśwież stronę za kilka minut, aby je zobaczyć."
     },
     "Stories": {
+      "nextTrack": "Następny utwór",
       "goToStory": "Przejdź do relacji nr {index}",
       "previous": "Poprzednia",
       "next": "Następna",

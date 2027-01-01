@@ -601,6 +601,7 @@
       "reload": "Ricarica la pagina tra qualche minuto per vederle."
     },
     "Stories": {
+      "nextTrack": "Brano successivo",
       "goToStory": "Vai alla storia {index}",
       "previous": "Precedente",
       "next": "Successivo",

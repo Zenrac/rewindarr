@@ -800,6 +800,17 @@ async function getRewind(
   const previewItems: PreviewItem[] = []
   // One per page load, so an item keeps its theme from story to story
   const themeVariant = randomInt(1_000_000)
+  // What each track is from, shown while it plays
+  const musicLabels: Record<string, string> = {}
+  const named = (urls: string[], name: string | null | undefined) => {
+    if (name) {
+      for (const url of urls) {
+        musicLabels[url] ??= name
+      }
+    }
+
+    return urls
+  }
   // What stands in for music the media server can't play: a preview of a
   // title's soundtrack, or of a song
   const getPreview = (item: PreviewItem | null) => {
@@ -814,38 +825,52 @@ async function getRewind(
   // From the library first, then Plex's own theme songs
   const getShowThemes = (
     show:
-      | Pick<ItemRow, 'rating_key' | 'tvdb_id' | 'tmdb_id'>
+      | (Pick<ItemRow, 'rating_key' | 'tvdb_id' | 'tmdb_id'> & {
+          title?: string
+        })
       | null
       | undefined,
   ) =>
     isThemeMusicActive
-      ? [
-          getPlexThemeUrl(settings, show?.rating_key),
-          getJellyfinThemeUrl(settings, show?.rating_key, themeVariant),
-          getThemeSongUrl(show?.tvdb_id),
-          getPreview(toSoundtrackItem('show', show?.tmdb_id)),
-        ].filter((url) => url !== null)
+      ? named(
+          [
+            getPlexThemeUrl(settings, show?.rating_key),
+            getJellyfinThemeUrl(settings, show?.rating_key, themeVariant),
+            getThemeSongUrl(show?.tvdb_id),
+            getPreview(toSoundtrackItem('show', show?.tmdb_id)),
+          ].filter((url) => url !== null),
+          show?.title,
+        )
       : []
   // Movies have no theme songs but the library's own
-  const getMovieThemes = (movie: Pick<ItemRow, 'rating_key' | 'tmdb_id'>) =>
+  const getMovieThemes = (
+    movie: Pick<ItemRow, 'rating_key' | 'tmdb_id'> & { title?: string },
+  ) =>
     isThemeMusicActive
-      ? [
-          getPlexThemeUrl(settings, movie.rating_key),
-          getJellyfinThemeUrl(settings, movie.rating_key, themeVariant),
-          getPreview(toSoundtrackItem('movie', movie.tmdb_id)),
-        ].filter((url) => url !== null)
+      ? named(
+          [
+            getPlexThemeUrl(settings, movie.rating_key),
+            getJellyfinThemeUrl(settings, movie.rating_key, themeVariant),
+            getPreview(toSoundtrackItem('movie', movie.tmdb_id)),
+          ].filter((url) => url !== null),
+          movie.title,
+        )
       : []
   // A person's most watched titles stand in for them, each tried in turn
   const getPersonThemes = (
     people: TopPerson[],
     getThemes: (
-      title: Pick<ItemRow, 'rating_key' | 'tvdb_id' | 'tmdb_id'>,
+      title: Pick<ItemRow, 'rating_key' | 'tvdb_id' | 'tmdb_id'> & {
+        title?: string
+      },
     ) => string[],
   ) =>
-    people.map(({ themeTitles }) =>
-      themeTitles.flatMap((title) =>
+    people.map(({ themeTitles, titles }) =>
+      // Both lists are in the same order
+      themeTitles.flatMap((title, i) =>
         getThemes({
           rating_key: title.ratingKey,
+          title: titles[i],
           tvdb_id: title.tvdbId,
           tmdb_id: title.tmdbId,
         }),
@@ -853,24 +878,29 @@ async function getRewind(
     )
   // The song itself from Plex, which other media servers don't stream
   const getTrackMusic = (track: TopTrack | null | undefined) =>
-    [
-      getPlexTrackUrl(settings, track?.ratingKey),
-      getPreview(toSongItem(track)),
-    ].filter((url) => url !== null)
+    named(
+      [
+        getPlexTrackUrl(settings, track?.ratingKey),
+        getPreview(toSongItem(track)),
+      ].filter((url) => url !== null),
+      [track?.title, track?.artist].filter(Boolean).join(' · '),
+    )
   const getAnimePickThemes = (pick: AnimePick | null | undefined) => {
     const theme =
       isThemeMusicActive && pick?.itemId
         ? getJellyfinThemeUrl(settings, pick.itemId, themeVariant)
         : null
 
-    return theme ? [theme] : []
+    return theme ? named([theme], pick?.name) : []
   }
-  const getAnimeTitleThemes = (titles: Pick<AnimeTitle, 'itemId'>[] = []) =>
+  const getAnimeTitleThemes = (
+    titles: Pick<AnimeTitle, 'itemId' | 'name'>[] = [],
+  ) =>
     isThemeMusicActive
-      ? titles.flatMap(({ itemId }) => {
+      ? titles.flatMap(({ itemId, name }) => {
           const theme = getJellyfinThemeUrl(settings, itemId, themeVariant)
 
-          return theme ? [theme] : []
+          return theme ? named([theme], name) : []
         })
       : []
   // Each season's most watched titles, each tried in turn. A title already
@@ -887,8 +917,9 @@ async function getRewind(
         used.add(ordered[0].name)
       }
 
-      const themes = ordered.slice(0, 3).map(({ itemId, external }) => {
+      const themes = ordered.slice(0, 3).map(({ itemId, name, external }) => {
         const ids = {
+          title: name,
           rating_key: itemId ?? '',
           tvdb_id: external?.tvdbId ?? null,
           tmdb_id: external?.tmdbId ?? null,
@@ -1030,7 +1061,7 @@ async function getRewind(
     console.error('[REWIND] - Unable to look up the themes ahead!', error)
   })
 
-  return { userRewind, themes }
+  return { userRewind, themes, musicLabels }
 }
 
 type Props = {
