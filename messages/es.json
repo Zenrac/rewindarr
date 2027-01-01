@@ -354,8 +354,8 @@
         "comeback": "El gran regreso",
         "missed_out": "Te lo perdiste"
       },
-      "excludedGenres": "Géneros excluidos",
-      "excludedGenresDescription": "No aparecen en las clasificaciones de géneros ni en la afinidad de gustos. Sepáralos con comas, escritos como los muestra Rewind",
+      "excludedGenres": "Géneros y etiquetas excluidos",
+      "excludedGenresDescription": "No aparecen en las clasificaciones de géneros, en la afinidad de gustos ni en las etiquetas de anime. Sepáralos con comas, escritos como los muestra Rewind",
       "themeAvoidedWords": "Sintonías a evitar (Jellyfin)",
       "themeAvoidedWordsDescription": "Palabras del nombre del archivo, separadas por comas. Estas sintonías solo suenan si no hay otra",
       "themeMusic": "Sintonías",

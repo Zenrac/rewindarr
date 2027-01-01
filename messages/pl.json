@@ -354,8 +354,8 @@
         "comeback": "Wielki powrót",
         "missed_out": "Coś Cię ominęło"
       },
-      "excludedGenres": "Wykluczone gatunki",
-      "excludedGenresDescription": "Pomijane w rankingach gatunków i przy dopasowaniu gustu. Oddziel je przecinkami i zapisz tak, jak pokazuje je Rewind",
+      "excludedGenres": "Wykluczone gatunki i tagi",
+      "excludedGenresDescription": "Pomijane w rankingach gatunków, przy dopasowaniu gustu i w tagach anime. Oddziel je przecinkami i zapisz tak, jak pokazuje je Rewind",
       "themeAvoidedWords": "Unikane motywy (Jellyfin)",
       "themeAvoidedWordsDescription": "Słowa w nazwie pliku, oddzielone przecinkami. Te motywy są odtwarzane tylko wtedy, gdy nie ma innych",
       "themeMusic": "Motywy muzyczne",

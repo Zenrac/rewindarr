@@ -354,8 +354,8 @@
         "comeback": "The great comeback",
         "missed_out": "You missed out"
       },
-      "excludedGenres": "Excluded genres",
-      "excludedGenresDescription": "Left out of the genre rankings and the taste match. Separate them with commas, spelled as Rewind shows them",
+      "excludedGenres": "Excluded genres and tags",
+      "excludedGenresDescription": "Left out of the genre rankings, the taste match and the anime tags. Separate them with commas, spelled as Rewind shows them",
       "themeAvoidedWords": "Avoided themes (Jellyfin)",
       "themeAvoidedWordsDescription": "Words in the file name, separated by commas. These themes only play when there is no other",
       "themeMusic": "Theme songs",

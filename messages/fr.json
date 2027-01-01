@@ -354,8 +354,8 @@
         "comeback": "Le grand retour",
         "missed_out": "Passé à côté"
       },
-      "excludedGenres": "Genres exclus",
-      "excludedGenresDescription": "Absents des classements de genres et de l'affinité de goûts. Séparez-les par des virgules, écrits comme dans Rewind",
+      "excludedGenres": "Genres et tags exclus",
+      "excludedGenresDescription": "Absents des classements de genres, de l'affinité de goûts et des tags d'anime. Séparez-les par des virgules, écrits comme dans Rewind",
       "themeAvoidedWords": "Thèmes à éviter (Jellyfin)",
       "themeAvoidedWordsDescription": "Mots dans le nom du fichier, séparés par des virgules. Ces thèmes passent en dernier",
       "themeMusic": "Génériques",

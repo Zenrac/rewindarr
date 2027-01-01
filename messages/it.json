@@ -354,8 +354,8 @@
         "comeback": "Il grande ritorno",
         "missed_out": "Ti è sfuggito"
       },
-      "excludedGenres": "Generi esclusi",
-      "excludedGenresDescription": "Non compaiono nelle classifiche dei generi né nell'affinità di gusti. Separali con virgole, scritti come li mostra Rewind",
+      "excludedGenres": "Generi e tag esclusi",
+      "excludedGenresDescription": "Non compaiono nelle classifiche dei generi, nell'affinità di gusti né nei tag degli anime. Separali con virgole, scritti come li mostra Rewind",
       "themeAvoidedWords": "Sigle da evitare (Jellyfin)",
       "themeAvoidedWordsDescription": "Parole nel nome del file, separate da virgole. Queste sigle vengono riprodotte solo se non ce ne sono altre",
       "themeMusic": "Sigle",

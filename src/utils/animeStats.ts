@@ -597,7 +597,10 @@ export function summarizeAnime(
   media: Map<number, AnimeMedia | null>,
   year: number,
   minDuration = MIN_ANIME_MS,
+  // Tag names the admin left out, from the same list as the genres
+  excludedTags: string[] = [],
 ): AnimeStats | null {
+  const excluded = new Set(excludedTags.map((tag) => tag.trim().toLowerCase()))
   const found = watched.flatMap((entry) => {
     const details = media.get(entry.anilistId)
 
@@ -634,9 +637,11 @@ export function summarizeAnime(
     tags: rankShares(
       found.map((entry) => ({
         ...entry,
-        names: entry.media.tags.filter(
-          (tag) => !PROTAGONIST_TAGS.has(tag.trim().toLowerCase()),
-        ),
+        names: entry.media.tags.filter((tag) => {
+          const key = tag.trim().toLowerCase()
+
+          return !PROTAGONIST_TAGS.has(key) && !excluded.has(key)
+        }),
       })),
       TAG_TOP,
     ),
@@ -719,6 +724,8 @@ async function readAnimeStats(
       watched,
       media,
       year ?? getRewindYear(countedPlays, timeZone),
+      MIN_ANIME_MS,
+      getSettings().rewind.excludedGenres,
     )
   )
 }

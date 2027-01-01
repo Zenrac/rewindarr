@@ -73,6 +73,18 @@ describe('toAnimeMedia', () => {
 })
 
 describe('summarizeAnime', () => {
+  it('leaves out the excluded tags, however they are written', () => {
+    const stats = summarizeAnime(
+      [watched(1, 100)],
+      new Map([[1, media({ tags: ['Magic', 'Iyashikei'] })]]),
+      2023,
+      0,
+      [' magic '],
+    )
+
+    expect(stats?.tags).toEqual([{ name: 'Iyashikei', share: 1 }])
+  })
+
   it('counts unique anime and episodes across repeated play entries', () => {
     const stats = summarizeAnime(
       [

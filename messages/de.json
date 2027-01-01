@@ -354,8 +354,8 @@
         "comeback": "Das große Comeback",
         "missed_out": "Verpasst"
       },
-      "excludedGenres": "Ausgeschlossene Genres",
-      "excludedGenresDescription": "Fehlen in den Genre-Ranglisten und beim Geschmacksvergleich. Durch Kommas getrennt, so geschrieben wie in Rewind",
+      "excludedGenres": "Ausgeschlossene Genres und Tags",
+      "excludedGenresDescription": "Fehlen in den Genre-Ranglisten, beim Geschmacksvergleich und bei den Anime-Tags. Durch Kommas getrennt, so geschrieben wie in Rewind",
       "themeAvoidedWords": "Gemiedene Titelmelodien (Jellyfin)",
       "themeAvoidedWordsDescription": "Wörter im Dateinamen, durch Kommas getrennt. Diese Titelmelodien laufen nur, wenn es keine anderen gibt",
       "themeMusic": "Titelmelodien",

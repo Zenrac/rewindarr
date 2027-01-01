@@ -354,8 +354,8 @@
         "comeback": "Suur tagasitulek",
         "missed_out": "Jäi kahe silma vahele"
       },
-      "excludedGenres": "Välistatud žanrid",
-      "excludedGenresDescription": "Jäetakse žanrite edetabelitest ja maitsekaaslase leidmisest välja. Eralda komadega ja kirjuta nii, nagu Rewind neid näitab",
+      "excludedGenres": "Välistatud žanrid ja sildid",
+      "excludedGenresDescription": "Jäetakse žanrite edetabelitest, maitsekaaslase leidmisest ja anime siltidest välja. Eralda komadega ja kirjuta nii, nagu Rewind neid näitab",
       "themeAvoidedWords": "Välditavad tunnusmeloodiad (Jellyfin)",
       "themeAvoidedWordsDescription": "Sõnad failinimes, komadega eraldatud. Neid meloodiaid esitatakse ainult siis, kui muid pole",
       "themeMusic": "Tunnusmeloodiad",
