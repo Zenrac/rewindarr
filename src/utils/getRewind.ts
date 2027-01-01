@@ -173,9 +173,8 @@ export async function getTopTrack(
   return pickTopTrack(plays, getSettings().general.minPlayPercent)
 }
 
-// Each artist's most played track, picked like the top track, in the artists'
-// order. An artist ranks by listening time too, so without a play that counts
-// it's the track with the most. Null for an artist without plays.
+// Each artist's background track, in the artists' order. Null for an artist
+// without plays.
 export function getArtistTopTracks(
   plays: HistoryPlay[],
   artists: Pick<ItemRow, 'media_id' | 'title' | 'year'>[],
@@ -186,11 +185,7 @@ export function getArtistTopTracks(
   return artists.map((artist) => {
     const artistTracks = tracks.filter((play) => isPlayOfItem(play, artist))
 
-    return (
-      pickTopTrack(artistTracks, minPercent) ??
-      maxBy([...sumTracks(artistTracks, minPercent).values()], 'durationMs') ??
-      null
-    )
+    return getTopMusicTrack(artistTracks, minPercent)
   })
 }
 
@@ -200,6 +195,56 @@ function getTrackKey(play: HistoryPlay): string {
   return [play.artistName ?? '', play.title]
     .map((text) => text.trim().toLowerCase())
     .join('|')
+}
+
+// Prefer tracks known to be at least a minute long. If their lengths are
+// unknown, keep those ahead of known-short tracks; use short tracks as a last
+// resort when no other candidates exist.
+function preferLongMusicTracks(plays: HistoryPlay[]): HistoryPlay[] {
+  const lengths = new Map<string, number>()
+
+  for (const play of plays) {
+    const key = getTrackKey(play)
+
+    if (play.lengthMs && play.lengthMs > (lengths.get(key) ?? 0)) {
+      lengths.set(key, play.lengthMs)
+    }
+  }
+
+  const longKeys = new Set(
+    [...lengths]
+      .filter(([, lengthMs]) => lengthMs >= 60_000)
+      .map(([key]) => key),
+  )
+
+  if (longKeys.size) {
+    return plays.filter((play) => longKeys.has(getTrackKey(play)))
+  }
+
+  const unknownKeys = new Set(
+    plays.map(getTrackKey).filter((key) => !lengths.has(key)),
+  )
+
+  return unknownKeys.size
+    ? plays.filter((play) => unknownKeys.has(getTrackKey(play)))
+    : plays
+}
+
+// For background music only; the most-played track shown in the story stays
+// unchanged when another track is chosen for its length.
+export function getTopMusicTrack(
+  plays: HistoryPlay[],
+  minPercent: number,
+): TopTrack | null {
+  const candidates = preferLongMusicTracks(
+    plays.filter((play) => play.mediaType === 'track'),
+  )
+
+  return (
+    pickTopTrack(candidates, minPercent) ??
+    maxBy([...sumTracks(candidates, minPercent).values()], 'durationMs') ??
+    null
+  )
 }
 
 // The plays of each track and its listening time. The rating key is the

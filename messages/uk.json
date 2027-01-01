@@ -596,6 +596,10 @@
   "Rewind": {
     "title": "Rewind",
     "close": "Закрити Rewind",
+    "AnimePending": {
+      "preparing": "Ваші історії про аніме ще готуються.",
+      "reload": "Перезавантажте сторінку за кілька хвилин, щоб побачити їх."
+    },
     "Stories": {
       "goToStory": "Перейти до історії {index}",
       "previous": "Назад",

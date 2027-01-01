@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createStoryMusicController,
   fadeTo,
+  getNextMusicSource,
   HANDOFF_TIMEOUT_MS,
   pickPlayerSlot,
   shouldFadeOut,
@@ -167,6 +168,18 @@ describe('shouldFadeOut', () => {
   })
 })
 
+describe('getNextMusicSource', () => {
+  it('chooses a different available source after a track ends', () => {
+    expect(getNextMusicSource(['theme-a', 'theme-b'], [], 'theme-a')).toBe(
+      'theme-b',
+    )
+  })
+
+  it('does not restart a track when it is the only available source', () => {
+    expect(getNextMusicSource(['theme-a'], [], 'theme-a')).toBeNull()
+  })
+})
+
 describe('pickPlayerSlot', () => {
   it('reuses a slot already loaded with the same track', () => {
     const first = makePlayer({ url: 'track-a', lastUsed: 10 })
@@ -304,11 +317,22 @@ describe('fadeTo', () => {
   })
 })
 
+describe('getNextMusicSource after a track ends', () => {
+  it('goes on down the list, then starts over', () => {
+    const sources = ['theme-a', 'theme-b', 'theme-c']
+
+    expect(getNextMusicSource(sources, [], 'theme-b')).toBe('theme-c')
+    expect(getNextMusicSource(sources, [], 'theme-c')).toBe('theme-a')
+    expect(getNextMusicSource(sources, ['theme-b'], 'theme-a')).toBe('theme-c')
+  })
+})
+
 describe('createStoryMusicController', () => {
   function setup({ readOnlyVolume = true }: { readOnlyVolume?: boolean } = {}) {
     const created: FakeAudio[] = []
     const onBlocked = vi.fn()
     const onFailed = vi.fn()
+    const onEnded = vi.fn()
     const onPlay = vi.fn()
     const onDispose = vi.fn()
     const controller = createStoryMusicController({
@@ -321,12 +345,51 @@ describe('createStoryMusicController', () => {
       },
       onBlocked,
       onFailed,
+      onEnded,
       onPlay,
       onDispose,
     })
 
-    return { controller, created, onBlocked, onFailed, onPlay, onDispose }
+    return {
+      controller,
+      created,
+      onBlocked,
+      onFailed,
+      onEnded,
+      onPlay,
+      onDispose,
+    }
   }
+
+  it('loads the next track in the idle slot, then plays it from there', () => {
+    const { controller, created } = setup()
+
+    controller.sync('theme-a', true)
+    controller.preload('theme-b')
+
+    expect(created[0].src).toBe('theme-a')
+    expect(created[1].src).toBe('theme-b')
+    expect(created[1].playCalls).toBe(0)
+
+    created[1].readyState = 4
+    controller.sync('theme-b', true)
+
+    expect(created[1].paused).toBe(false)
+    expect(created[0].paused).toBe(true)
+    controller.dispose()
+  })
+
+  it('lets the active track end instead of looping and reports it for rotation', () => {
+    const { controller, created, onEnded } = setup()
+
+    controller.sync('theme-a', true)
+
+    expect(created[0].loop).toBe(false)
+    created[0].emit('ended')
+
+    expect(onEnded).toHaveBeenCalledWith('theme-a')
+    controller.dispose()
+  })
 
   it('explicitly calls play() on a buffering active slot during unlock and ignores stale rejections', async () => {
     const { controller, created, onBlocked } = setup()

@@ -1,6 +1,6 @@
 import HistoryReading from '@/components/HistoryReading'
 import { authOptions } from '@/lib/auth'
-import type { AnimePick } from '@/types/anime'
+import type { AnimePick, AnimeTitle } from '@/types/anime'
 import {
   RewindPeriod,
   RewindTotals,
@@ -25,6 +25,7 @@ import {
   getRequestsTotals,
   getTopMediaItems,
   getTopMediaStats,
+  getTopMusicTrack,
   getTopPeople,
   getTopTrack,
   getUserTotalDuration,
@@ -42,7 +43,7 @@ import {
   getOwnOnlyUserId,
   getViewer,
 } from '@/utils/helpers'
-import { getJellyfinThemeUrl } from '@/utils/jellyfinAudio'
+import { getJellyfinThemeUrl, warmJellyfinThemes } from '@/utils/jellyfinAudio'
 import { normalizeJellyfinId } from '@/utils/mediaServer'
 import {
   PreviewItem,
@@ -91,7 +92,7 @@ import { toDateKey, toTimeZone } from '@/utils/timeZone'
 import { getTitleMoments, getTopHeadlines } from '@/utils/titleMoments'
 import { getYearOverYear } from '@/utils/yearOverYear'
 import { randomInt } from 'crypto'
-import { sumBy } from 'lodash'
+import { sumBy, zip } from 'lodash'
 import { Metadata } from 'next'
 import { getServerSession } from 'next-auth'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -102,6 +103,7 @@ import RewindStories, {
   RewindData,
   RewindThemes,
 } from './_components/RewindStories'
+import { getSummaryTops } from './_components/summary'
 import Loading from './loading'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -445,8 +447,13 @@ async function getRewind(
     !filteredPlaybackAveragePlays
       ? filteredPlaybackAveragePlays
       : [...filteredPlaybackAveragePlays, ...plays]
+
+  let isAnimePending = false
+
   const readAnime = async () => {
-    const anime = await getAnimeStats(plays, period.year, timeZone)
+    const anime = await getAnimeStats(plays, period.year, timeZone, () => {
+      isAnimePending = true
+    })
 
     if (anime) {
       const itemRequests = new Map<string, Promise<ItemRow | null>>()
@@ -714,6 +721,7 @@ async function getRewind(
     people: topPeople,
     genres,
     anime,
+    isAnimePending,
     trendsetter,
     comeback,
     missedOut,
@@ -850,6 +858,47 @@ async function getRewind(
 
     return theme ? [theme] : []
   }
+  const getAnimeTitleThemes = (titles: Pick<AnimeTitle, 'itemId'>[] = []) =>
+    isThemeMusicActive
+      ? titles.flatMap(({ itemId }) => {
+          const theme = getJellyfinThemeUrl(settings, itemId, themeVariant)
+
+          return theme ? [theme] : []
+        })
+      : []
+  // Each season's most watched titles, each tried in turn. A title already
+  // first for a higher season goes last, so the seasons sound different.
+  const getSeasonThemes = (seasons: { titles: AnimeTitle[] }[]) => {
+    const used = new Set<string>()
+
+    return seasons.map(({ titles }) => {
+      const ordered = [...titles].sort(
+        (a, b) => Number(used.has(a.name)) - Number(used.has(b.name)),
+      )
+
+      if (ordered[0]) {
+        used.add(ordered[0].name)
+      }
+
+      const themes = ordered.slice(0, 3).map(({ itemId, external }) => {
+        const ids = {
+          rating_key: itemId ?? '',
+          tvdb_id: external?.tvdbId ?? null,
+          tmdb_id: external?.tmdbId ?? null,
+        }
+
+        return external?.mediaType === 'movie'
+          ? getMovieThemes(ids)
+          : getShowThemes(ids)
+      })
+
+      // Every title's first source before any title's next one, so a theme
+      // that ends is followed by another title's
+      return zip(...themes)
+        .flat()
+        .filter((url) => url !== undefined)
+    })
+  }
   const artistTracks = isThemeMusicActive
     ? getArtistTopTracks(
         plays,
@@ -888,6 +937,16 @@ async function getRewind(
       ),
     ),
   )
+  const justOneEpisodeThemes = [
+    ...(userRewind.titleMoments.justOneEpisode?.shows.map(
+      ({ card }) => card.item,
+    ) ?? []),
+    ...(userRewind.titleMoments.justOneEpisode?.rest.map(({ item }) => item) ??
+      []),
+  ].flatMap(getShowThemes)
+  const summaryThemes = getSummaryTops(userRewind).flatMap(({ type, item }) =>
+    getCardMusic({ type, item }),
+  )
   const toCard = (social: SocialItem | null | undefined) =>
     social && { type: social.type, item: social.data }
   const { titleMoments: titles, social: socialMoments } = userRewind
@@ -898,9 +957,12 @@ async function getRewind(
     showActorThemes: getPersonThemes(people.showActors, getShowThemes),
     movieActorThemes: getPersonThemes(people.movieActors, getMovieThemes),
     directorThemes: getPersonThemes(people.directors, getMovieThemes),
-    topTrack: isThemeMusicActive ? getTrackMusic(topTrack) : [],
+    topTrack: isThemeMusicActive
+      ? getTrackMusic(getTopMusicTrack(plays, settings.general.minPlayPercent))
+      : [],
     artistTracks: artistTracks.map(getTrackMusic),
     monthlyGemThemes,
+    seasonThemes: getSeasonThemes(userRewind.anime?.seasons ?? []),
     animePickThemes: {
       hidden: getAnimePickThemes(userRewind.anime?.hidden),
       worst: getAnimePickThemes(userRewind.anime?.worst),
@@ -930,11 +992,36 @@ async function getRewind(
         // The first play can be from before the period
         allPlays ?? plays,
       ),
+      comeback: getShowThemes(userRewind.comeback?.item),
+      studios: getAnimeTitleThemes(userRewind.anime?.studios[0]?.titles),
+      sourceMaterial: getAnimeTitleThemes(userRewind.anime?.sources[0]?.titles),
+      simulcast: getAnimeTitleThemes(
+        userRewind.anime?.simulcast
+          ? userRewind.anime.simulcast.share >= 0.5
+            ? userRewind.anime.simulcast.liveTitles
+            : userRewind.anime.simulcast.catchUpTitles
+          : [],
+      ),
+      trendsetter: getShowThemes(userRewind.trendsetter?.top[0]?.item),
+      missedOut: getCardMusic(
+        userRewind.missedOut && {
+          type: userRewind.missedOut.type,
+          item: userRewind.missedOut.item,
+        },
+      ),
+      justOneEpisode: justOneEpisodeThemes,
+      summary: summaryThemes,
     },
   }
 
   // Searched for from here on, so they're in by the time their stories show
   warmPreviews(previewItems)
+  void warmJellyfinThemes(
+    settings,
+    Object.values(themes).flatMap((group) => Object.values(group).flat()),
+  ).catch((error) => {
+    console.error('[REWIND] - Unable to look up the themes ahead!', error)
+  })
 
   return { userRewind, themes }
 }

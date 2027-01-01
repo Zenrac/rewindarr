@@ -147,6 +147,8 @@ export type UserRewind = {
   missedOut?: { item: ItemRow; type: 'movie' | 'show'; viewers: number } | null
   // Null when the anime stories are off, or too little is known
   anime?: AnimeStats | null
+  // The anime stories are left out for now, as their data isn't all read yet
+  isAnimePending?: boolean
   audio: LibraryRewind & {
     // The user's most played track, null without any
     topTrack: TopTrack | null

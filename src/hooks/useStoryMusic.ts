@@ -20,6 +20,8 @@ type Options = {
   sources: string[]
   // Played until a story brings its own, like on the first ones
   fallbackSources?: string[]
+  // What plays after this, in turn, so the next track can be loaded ahead
+  upcoming?: string[][]
   volume?: number
   isPlaying: boolean
   // When the browser won't play before the visitor interacts with the page
@@ -30,6 +32,7 @@ export type StoryMusicControllerOptions = {
   createAudio?: () => HTMLAudioElement
   onBlocked: () => void
   onFailed: (url: string) => void
+  onEnded?: (url: string) => void
   onPlay?: () => void
   onDispose?: () => void
 }
@@ -37,6 +40,7 @@ export type StoryMusicControllerOptions = {
 export type StoryMusicController = {
   sync: (current: string | null, isPlaying: boolean) => void
   unlock: (current: string | null) => void
+  preload: (next: string | null) => void
   dispose: () => void
   setVolume: (volume: number) => void
   getSlots: () => Player[]
@@ -61,6 +65,21 @@ const MAX_SEEK_ATTEMPTS = 8
 const SILENT_AUDIO =
   'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA=='
 
+// The first that loads, or the one after the track that just ended, back to
+// the start once through the list
+export function getNextMusicSource(
+  sources: string[],
+  failed: string[],
+  lastEnded: string | null,
+): string | null {
+  const start = lastEnded ? sources.indexOf(lastEnded) + 1 : 0
+  const ordered = [...sources.slice(start), ...sources.slice(0, start)]
+
+  return (
+    ordered.find((url) => !failed.includes(url) && url !== lastEnded) ?? null
+  )
+}
+
 function canSeekTo(audio: HTMLAudioElement, target: number): boolean {
   const { seekable } = audio
 
@@ -81,6 +100,7 @@ export function createStoryMusicController({
   createAudio = () => new Audio(),
   onBlocked,
   onFailed,
+  onEnded = () => {},
   onPlay = showAppInNowPlaying,
   onDispose = clearNowPlaying,
 }: StoryMusicControllerOptions): StoryMusicController {
@@ -91,6 +111,8 @@ export function createStoryMusicController({
   let desiredUrl: string | null = null
   let desiredPlaying = false
   let volume = VOLUME
+  // The track to have ready in the slot that isn't playing
+  let nextUrl: string | null = null
 
   function setVolume(next: number) {
     volume = Math.min(Math.max(next, 0), 1)
@@ -150,7 +172,7 @@ export function createStoryMusicController({
         playAttempt: 0,
       }
 
-      audio.loop = true
+      audio.loop = false
       audio.preload = 'auto'
       audio.volume = 0
       // A missing theme song falls back to the next source
@@ -175,6 +197,15 @@ export function createStoryMusicController({
           player.loadListeners?.abort()
           player.loadListeners = null
           onFailed(failedUrl)
+        },
+        { signal: listeners.signal },
+      )
+      audio.addEventListener(
+        'ended',
+        () => {
+          if (player.url && player.url === desiredUrl && desiredPlaying) {
+            onEnded(player.url)
+          }
         },
         { signal: listeners.signal },
       )
@@ -300,9 +331,38 @@ export function createStoryMusicController({
         fadeTo(slot, 0, () => {
           savePosition(slot)
           slot.audio.pause()
+          loadNext()
         })
       }
     }
+  }
+
+  // Never takes the playing slot, nor one still fading out or about to start
+  function loadNext() {
+    if (
+      !desiredPlaying ||
+      !nextUrl ||
+      slots.some((slot) => slot.url === nextUrl)
+    ) {
+      return
+    }
+
+    const spare = slots.find(
+      (slot) =>
+        (slot.url === null || slot.url !== desiredUrl) &&
+        slot.audio.paused &&
+        !slot.fade &&
+        !slot.handoffListeners,
+    )
+
+    if (spare) {
+      loadTrack(spare, nextUrl)
+    }
+  }
+
+  function preload(next: string | null) {
+    nextUrl = next
+    loadNext()
   }
 
   function startSlotPlay(
@@ -453,6 +513,7 @@ export function createStoryMusicController({
   function dispose() {
     desiredUrl = null
     desiredPlaying = false
+    nextUrl = null
 
     for (const player of slots) {
       const { audio, fade, listeners, loadListeners } = player
@@ -481,6 +542,7 @@ export function createStoryMusicController({
   return {
     sync,
     unlock,
+    preload,
     dispose,
     setVolume,
     getSlots: () => slots,
@@ -493,6 +555,7 @@ export function createStoryMusicController({
 export default function useStoryMusic({
   sources,
   fallbackSources = [],
+  upcoming = [],
   volume = VOLUME,
   isPlaying,
   onBlocked,
@@ -500,7 +563,8 @@ export default function useStoryMusic({
   const controllerRef = useRef<StoryMusicController | null>(null)
   const onBlockedRef = useRef(onBlocked)
   const [failed, setFailed] = useState<string[]>([])
-  const current = sources.find((url) => !failed.includes(url)) ?? null
+  const [lastEnded, setLastEnded] = useState<string | null>(null)
+  const current = getNextMusicSource(sources, failed, lastEnded)
   // The tracks already picked, latest first
   const [recent, setRecent] = useState<string[]>([])
 
@@ -510,8 +574,11 @@ export default function useStoryMusic({
 
   const track =
     current ??
-    [...recent, ...fallbackSources].find((url) => !failed.includes(url)) ??
-    null
+    getNextMusicSource([...recent, ...fallbackSources], failed, lastEnded)
+  const next =
+    upcoming
+      .map((list) => getNextMusicSource(list, failed, null))
+      .find((url) => url !== null && url !== track) ?? null
 
   useEffect(() => {
     onBlockedRef.current = onBlocked
@@ -524,6 +591,7 @@ export default function useStoryMusic({
         setFailed((prev) =>
           prev.includes(failedUrl) ? prev : [...prev, failedUrl],
         ),
+      onEnded: setLastEnded,
     })
 
     return controllerRef.current
@@ -542,6 +610,11 @@ export default function useStoryMusic({
   useEffect(() => {
     getController().sync(track, isPlaying)
   }, [track, isPlaying, getController])
+
+  // After the sync, so the playing track has its slot first
+  useEffect(() => {
+    getController().preload(next)
+  }, [next, track, isPlaying, getController])
 
   useEffect(() => {
     return () => {

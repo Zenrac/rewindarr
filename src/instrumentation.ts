@@ -27,6 +27,10 @@ export async function register() {
     .then(({ default: getVersion }) => getVersion())
     .catch(() => {})
 
+  const { startAnimeWarmup } = await import('./utils/animeWarmup')
+
+  startAnimeWarmup()
+
   const { startEmailSchedule } = await import('./utils/newsletter')
 
   startEmailSchedule()

@@ -596,6 +596,10 @@
   "Rewind": {
     "title": "Rewind",
     "close": "Rewind schließen",
+    "AnimePending": {
+      "preparing": "Deine Anime-Storys werden noch vorbereitet.",
+      "reload": "Lade die Seite in ein paar Minuten neu, um sie zu sehen."
+    },
     "Stories": {
       "goToStory": "Gehe zu Story {index}",
       "previous": "Zurück",

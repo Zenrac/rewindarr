@@ -240,6 +240,28 @@ async function getThemeSources(
   return sources
 }
 
+// Looks up the themes a Rewind picked ahead of its stories, so they start
+// sooner. One at a time, to go easy on Jellyfin.
+export async function warmJellyfinThemes(
+  settings: Settings,
+  urls: string[],
+): Promise<void> {
+  if (!canStreamFromJellyfin(settings)) {
+    return
+  }
+
+  const ids = new Set(
+    urls
+      .filter((url) => url.startsWith(`${PLEX_THEME_URL}?`))
+      .map((url) => new URLSearchParams(url.split('?')[1]).get('key') ?? '')
+      .filter((id) => JELLYFIN_ID.test(id)),
+  )
+
+  for (const id of ids) {
+    await getThemeSources(settings, id)
+  }
+}
+
 // One of the item's themes as Jellyfin serves it, passed on with the parts the
 // browser asked for. A 404 without one.
 export async function streamJellyfinTheme(

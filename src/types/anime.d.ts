@@ -83,6 +83,12 @@ export type AnimeTitle = {
   image: string | null
   duration: number
   episodes: number
+  // For theme songs found outside the library
+  external?: {
+    mediaType: 'movie' | 'show'
+    tvdbId: number | null
+    tmdbId: number | null
+  }
 }
 
 export type AnimePick = {

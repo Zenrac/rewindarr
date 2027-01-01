@@ -19,6 +19,7 @@ import { FC } from 'react'
 import Snow from './Snow'
 import Stories, { Story } from './Stories'
 import StoryAiringSeason from './Stories/AiringSeason'
+import StoryAnimePending from './Stories/AnimePending'
 import { StoryAnimeHigh, StoryAnimeLow } from './Stories/AnimePick'
 import StoryAnimeProtagonists from './Stories/AnimeProtagonists'
 import StoryAnimeTags from './Stories/AnimeTags'
@@ -104,6 +105,8 @@ export type RewindThemes = {
   // The top artists' most played tracks, in their order
   artistTracks: string[][]
   monthlyGemThemes: string[][]
+  // The anime airing seasons' themes, in their order
+  seasonThemes: string[][]
   animePickThemes: Record<AnimePickCategory, string[]>
 }
 
@@ -184,7 +187,7 @@ function getStories(
   })
 
   function createStory(
-    id: RewindStoryId | 'goodbye',
+    id: RewindStoryId | 'anime_pending' | 'goodbye',
     Component: FC<StoryComponent>,
   ): Story {
     return {
@@ -216,7 +219,9 @@ function getStories(
 
   // A title's theme song, or an artist's track, only plays once the story
   // shows it, and the top lists play each one's as its place shows
-  function getTitleMusic(id: RewindStoryId | 'goodbye'): StepMusic[] {
+  function getTitleMusic(
+    id: RewindStoryId | 'anime_pending' | 'goodbye',
+  ): StepMusic[] {
     switch (id) {
       case 'shows':
         return [{ step: TOP_TITLE_STEP, music: withTrack(music.showThemes[0]) }]
@@ -266,6 +271,12 @@ function getStories(
         return getCountdownMusic(
           userRewind.monthlyHighlights.map((_, i) =>
             withTrack(music.monthlyGemThemes[i]),
+          ),
+        )
+      case 'airing_season':
+        return getCountdownMusic(
+          (userRewind.anime?.seasons ?? []).map((_, i) =>
+            withTrack(music.seasonThemes[i]),
           ),
         )
       case 'anime_low':
@@ -379,6 +390,10 @@ function getStories(
       : []),
     ...(userRewind.comeback && hasShowLibraries
       ? [createStory('comeback', StoryComeback)]
+      : []),
+    // Says the anime stories are on their way, so they don't seem to be gone
+    ...(userRewind.isAnimePending
+      ? [createStory('anime_pending', StoryAnimePending)]
       : []),
     ...(userRewind.anime?.studios.length
       ? [createStory('studios', StoryStudios)]

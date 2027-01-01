@@ -596,6 +596,10 @@
   "Rewind": {
     "title": "Rewind",
     "close": "إغلاق Rewind",
+    "AnimePending": {
+      "preparing": "لا تزال قصص الأنمي الخاصة بك قيد التحضير.",
+      "reload": "أعد تحميل الصفحة بعد بضع دقائق لمشاهدتها."
+    },
     "Stories": {
       "goToStory": "الانتقال إلى القصة {index}",
       "previous": "السابق",

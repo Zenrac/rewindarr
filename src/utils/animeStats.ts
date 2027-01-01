@@ -20,7 +20,7 @@ import { normalizeJellyfinId } from './mediaServer'
 import { getRatingKey, groupPlays, isCountedPlay } from './playStats'
 import { toDateKey } from './timeZone'
 import { LOOKUP_CONCURRENCY, mapWithLimit } from './topPeople'
-import { addVoiceRoles } from './voiceRoles'
+import { addVoiceRoles, warmVoiceRoles } from './voiceRoles'
 
 type Title = {
   type: 'movie' | 'show'
@@ -411,6 +411,21 @@ function getRewindYear(plays: HistoryPlay[], timeZone?: string): number {
   )
 }
 
+// Left out without an ID to find a theme by
+function getExternalIds(entries: Watched[]): Pick<AnimeTitle, 'external'> {
+  const entry = entries.find(({ ids }) => ids.tvdb || ids.tmdb)
+
+  return entry
+    ? {
+        external: {
+          mediaType: entry.mediaType,
+          tvdbId: entry.ids.tvdb ?? null,
+          tmdbId: entry.ids.tmdb ?? null,
+        },
+      }
+    : {}
+}
+
 function rankSeasons(
   entries: (Watched & { media: AnimeMedia })[],
   year: number,
@@ -431,6 +446,7 @@ function rankSeasons(
           itemId: same.find((entry) => entry.itemId)?.itemId,
           duration: sumBy(same, 'duration'),
           episodes: uniq(same.flatMap((entry) => entry.episodes)).length,
+          ...getExternalIds(same),
         })),
         'duration',
         'desc',
@@ -674,6 +690,7 @@ async function readAnimeStats(
   year: number | null,
   minPlayPercent: number,
   timeZone?: string,
+  onPending?: () => void,
 ): Promise<AnimeStats | null> {
   const countedPlays = plays.filter((play) =>
     isCountedPlay(play, minPlayPercent),
@@ -681,12 +698,20 @@ async function readAnimeStats(
   const watched = await getWatched(countedPlays)
 
   if (!watched) {
+    if (hasVideoPlays(countedPlays)) {
+      onPending?.()
+    }
+
     return null
   }
 
   const media = await getAnimeMedia(
     uniq(watched.map((entry) => entry.anilistId).filter(Boolean)),
   )
+
+  if (!media) {
+    onPending?.()
+  }
 
   return (
     media &&
@@ -745,21 +770,75 @@ export async function addCharacters(
   }
 }
 
+// With AniList on, Jellyfin to tell the titles apart and a story to show them
+export function hasAnimeStories(settings = getSettings()): boolean {
+  const { isAnilistActive, hiddenStories } = settings.rewind
+
+  return (
+    isAnilistActive &&
+    canStreamFromJellyfin(settings) &&
+    !ANIME_STORIES.every((story) => hiddenStories.includes(story))
+  )
+}
+
+function hasVideoPlays(plays: HistoryPlay[]): boolean {
+  return plays.some(
+    (play) => play.mediaType === 'movie' || play.mediaType === 'episode',
+  )
+}
+
+// Reads what AniList says about everything played, ahead of the Rewinds that
+// show it. Gives how many anime are ready, null while some are still missing.
+export async function readAnimeAhead(
+  plays: HistoryPlay[],
+): Promise<number | null> {
+  const { general, rewind } = getSettings()
+  const counted = plays.filter((play) =>
+    isCountedPlay(play, general.minPlayPercent),
+  )
+
+  if (!hasVideoPlays(counted)) {
+    return 0
+  }
+
+  const watched = await readWatched(counted)
+
+  if (!watched) {
+    return null
+  }
+
+  const media = await getAnimeMedia(
+    uniq(watched.map((entry) => entry.anilistId).filter(Boolean)),
+  )
+
+  if (!media) {
+    return null
+  }
+
+  const anime = watched.filter((entry) => media.get(entry.anilistId))
+  const hasActorStories = (['shows_actors', 'movies_actors'] as const).some(
+    (story) => !rewind.hiddenStories.includes(story),
+  )
+
+  if (hasActorStories && !(await warmVoiceRoles(anime))) {
+    return null
+  }
+
+  return uniq(anime.map((entry) => entry.anilistId)).length
+}
+
 // Null when turned off, without Jellyfin, or when too little is known. The
-// stories are left out then.
+// stories are left out then. `onPending` is called when they're only left out
+// because something isn't read yet.
 export async function getAnimeStats(
   plays: HistoryPlay[],
   year: number | null,
   timeZone?: string,
+  onPending?: () => void,
 ): Promise<AnimeStats | null> {
   const settings = getSettings()
-  const { isAnilistActive, hiddenStories } = settings.rewind
 
-  if (
-    !isAnilistActive ||
-    !canStreamFromJellyfin(settings) ||
-    ANIME_STORIES.every((story) => hiddenStories.includes(story))
-  ) {
+  if (!hasAnimeStories(settings)) {
     return null
   }
 
@@ -769,9 +848,11 @@ export async function getAnimeStats(
       year,
       settings.general.minPlayPercent,
       timeZone,
+      onPending,
     )
   } catch (error) {
     console.error("[REWIND] - Couldn't get the anime stats!", error)
+    onPending?.()
 
     return null
   }

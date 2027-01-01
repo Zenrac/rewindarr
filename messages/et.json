@@ -596,6 +596,10 @@
   "Rewind": {
     "title": "Rewind",
     "close": "Sulge Rewind",
+    "AnimePending": {
+      "preparing": "Sinu anime lood on veel ettevalmistamisel.",
+      "reload": "Nende nägemiseks laadi leht mõne minuti pärast uuesti."
+    },
     "Stories": {
       "goToStory": "Mine loole {index}",
       "previous": "Eelmine",

@@ -9,6 +9,7 @@ import {
   getGenres,
   getRequestsTotals,
   getTopMediaStats,
+  getTopMusicTrack,
   getTopTrack,
 } from './getRewind'
 import getSettings from './getSettings'
@@ -257,7 +258,7 @@ describe('getTopTrack', () => {
       title,
       artistName: 'Artist',
       durationMs: minutes * MINUTE,
-      lengthMs: null,
+      lengthMs: null as number | null,
       percentComplete,
     }
   }
@@ -276,6 +277,26 @@ describe('getTopTrack', () => {
       plays: 2,
       isOnly: false,
     })
+  })
+
+  it('prefers a track at least a minute long for background music', () => {
+    const plays = [
+      { ...track('Short', 1), lengthMs: 45 * 1000 },
+      { ...track('Short', 1), lengthMs: 45 * 1000 },
+      { ...track('Long', 2), lengthMs: 2 * MINUTE },
+    ] as HistoryPlay[]
+
+    expect(getTopMusicTrack(plays, 50)).toMatchObject({ title: 'Long' })
+  })
+
+  it('keeps short tracks when no longer track is available', () => {
+    const plays = [
+      { ...track('Short', 1), lengthMs: 45 * 1000 },
+      { ...track('Short', 1), lengthMs: 45 * 1000 },
+      { ...track('Other short', 2), lengthMs: 50 * 1000 },
+    ] as HistoryPlay[]
+
+    expect(getTopMusicTrack(plays, 50)).toMatchObject({ title: 'Short' })
   })
 
   it('goes by listening time without a track played twice', async () => {
@@ -396,6 +417,18 @@ describe('getArtistTopTracks', () => {
       'Single',
       'Hit',
       null,
+    ])
+  })
+
+  it("prefers an artist's longer track for background music", () => {
+    const plays = [
+      { ...track('Short', 'Artist'), lengthMs: 45 * 1000 },
+      { ...track('Short', 'Artist'), lengthMs: 45 * 1000 },
+      { ...track('Long', 'Artist'), lengthMs: 2 * 60 * 1000 },
+    ]
+
+    expect(getArtistTopTracks(plays, [artist('Artist')], 50)).toEqual([
+      expect.objectContaining({ title: 'Long' }),
     ])
   })
 

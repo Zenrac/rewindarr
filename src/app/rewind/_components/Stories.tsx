@@ -219,6 +219,17 @@ export default function Stories({
       ...(story.music ?? NO_MUSIC),
       ...(story.stepMusic ?? NO_STEP_MUSIC).flatMap(({ music }) => music),
     ]),
+    // This story's later statements, then the next story's music
+    upcoming: [
+      ...(currentStory?.stepMusic ?? NO_STEP_MUSIC)
+        .filter((other) => other.step > step)
+        .sort((a, b) => a.step - b.step)
+        .map(({ music }) => music),
+      stories[currentIndex + 1]?.music ?? NO_MUSIC,
+      ...(stories[currentIndex + 1]?.stepMusic ?? NO_STEP_MUSIC).map(
+        ({ music }) => music,
+      ),
+    ],
     volume,
     isPlaying:
       isSoundOn && !isHidden && isIntroShown === false && !isSeekingToEnd,

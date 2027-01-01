@@ -13,14 +13,21 @@ export const TOP_TITLE_STEP = 3
 // The binge story's step that names the show
 export const BINGE_SHOW_STEP = 2
 
-// The steps of the stories about a single title that name it, so its theme
-// song waits for it
+// The steps at which story-specific music starts
 export const TITLE_STEPS = {
   comfortWatch: 1,
   rewatchedShows: 1,
   lateNight: 1,
   timeTravel: 1,
   discovery: 1,
+  comeback: 1,
+  studios: 0,
+  sourceMaterial: 0,
+  simulcast: 1,
+  trendsetter: 1,
+  missedOut: 0,
+  justOneEpisode: 1,
+  summary: 0,
   onlyYou: 2,
   requestsReach: 2,
   serverMovie: 2,
@@ -37,6 +44,14 @@ export const STORY_TITLES: Partial<Record<RewindStoryId, TitleSlot[]>> = {
   late_night: ['lateNight'],
   time_travel: ['timeTravel'],
   discoveries: ['discovery'],
+  comeback: ['comeback'],
+  studios: ['studios'],
+  source_material: ['sourceMaterial'],
+  simulcast: ['simulcast'],
+  trendsetter: ['trendsetter'],
+  missed_out: ['missedOut'],
+  just_one_episode: ['justOneEpisode'],
+  summary: ['summary'],
   only_you: ['onlyYou'],
   requests_reach: ['requestsReach'],
   server_year: ['serverMovie', 'serverShow'],

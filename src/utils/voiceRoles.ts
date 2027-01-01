@@ -21,6 +21,8 @@ const TIMEOUT_MS = 8 * 1000
 // Airing shows get new characters, so answers are read again after a day
 const TTL_MS = 24 * 60 * 60 * 1000
 const MAX_CACHED = 500
+// Between batches read ahead, to stay under AniList's 30 requests a minute
+const PACE_MS = 3 * 1000
 // Its own key, so a failure here never stops the main AniList requests
 const BACKOFF_KEY = `${ANILIST_URL}/characters`
 const QUERY = `query ($ids: [Int]) {
@@ -36,7 +38,18 @@ const QUERY = `query ($ids: [Int]) {
     }
   }
 }`
-const cache = new Map<number, { readAt: number; characters: Character[] }>()
+
+type Saved = { readAt: number; characters: Character[] }
+
+// Shared between Next.js's bundles, so what's read ahead is there for the pages
+const globalForRoles = globalThis as unknown as {
+  rewindarrVoiceRoles?: Map<number, Saved>
+}
+const cache = (globalForRoles.rewindarrVoiceRoles ??= new Map<number, Saved>())
+
+function isStale(id: number): boolean {
+  return Date.now() - (cache.get(id)?.readAt ?? 0) > TTL_MS
+}
 
 // Word order, accents and long vowels differ between TMDB and AniList
 export function toKey(name: string): string {
@@ -55,10 +68,7 @@ export function toKey(name: string): string {
 }
 
 async function readCharacters(ids: number[]): Promise<void> {
-  for (const batch of chunk(
-    ids.filter((id) => Date.now() - (cache.get(id)?.readAt ?? 0) > TTL_MS),
-    BATCH_SIZE,
-  )) {
+  for (const batch of chunk(ids.filter(isStale), BATCH_SIZE)) {
     if (isHostDown(ANILIST_URL) || isHostDown(BACKOFF_KEY)) {
       return
     }
@@ -106,6 +116,28 @@ async function readCharacters(ids: number[]): Promise<void> {
       throw error
     }
   }
+}
+
+// Reads the characters of the most watched entries ahead of the Rewinds that
+// show them. False while some are still missing.
+export async function warmVoiceRoles(
+  watched: Pick<Watched, 'anilistId' | 'duration'>[],
+): Promise<boolean> {
+  const ids = uniq(
+    orderBy(watched, 'duration', 'desc').map((entry) => entry.anilistId),
+  )
+    .filter(Boolean)
+    .slice(0, MAX_CACHED)
+
+  for (const [i, batch] of chunk(ids.filter(isStale), BATCH_SIZE).entries()) {
+    if (i) {
+      await new Promise((resolve) => setTimeout(resolve, PACE_MS))
+    }
+
+    await readCharacters(batch)
+  }
+
+  return !ids.some(isStale)
 }
 
 function findCharacters(
