@@ -80,6 +80,25 @@ export function getNextMusicSource(
   )
 }
 
+// For a story without music of its own: the previous one's carries on, down
+// its own list, and an older story's only once that list has nothing left
+export function getCarriedTrack(
+  recent: string[][],
+  fallbackSources: string[],
+  failed: string[],
+  lastEnded: string | null,
+): string | null {
+  for (const list of [...recent, fallbackSources]) {
+    const track = getNextMusicSource(list, failed, lastEnded)
+
+    if (track) {
+      return track
+    }
+  }
+
+  return null
+}
+
 function canSeekTo(audio: HTMLAudioElement, target: number): boolean {
   const { seekable } = audio
 
@@ -565,16 +584,16 @@ export default function useStoryMusic({
   const [failed, setFailed] = useState<string[]>([])
   const [lastEnded, setLastEnded] = useState<string | null>(null)
   const current = getNextMusicSource(sources, failed, lastEnded)
-  // The tracks already picked, latest first
-  const [recent, setRecent] = useState<string[]>([])
+  // What the stories with music played, latest first
+  const [recent, setRecent] = useState<string[][]>([])
+  const key = sources.join()
 
-  if (current && recent[0] !== current) {
-    setRecent([current, ...recent.filter((url) => url !== current)])
+  if (current && recent[0]?.join() !== key) {
+    setRecent([sources, ...recent.filter((list) => list.join() !== key)])
   }
 
   const track =
-    current ??
-    getNextMusicSource([...recent, ...fallbackSources], failed, lastEnded)
+    current ?? getCarriedTrack(recent, fallbackSources, failed, lastEnded)
   const next =
     upcoming
       .map((list) => getNextMusicSource(list, failed, null))

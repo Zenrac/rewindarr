@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createStoryMusicController,
   fadeTo,
+  getCarriedTrack,
   getNextMusicSource,
   HANDOFF_TIMEOUT_MS,
   pickPlayerSlot,
@@ -324,6 +325,21 @@ describe('getNextMusicSource after a track ends', () => {
     expect(getNextMusicSource(sources, [], 'theme-b')).toBe('theme-c')
     expect(getNextMusicSource(sources, [], 'theme-c')).toBe('theme-a')
     expect(getNextMusicSource(sources, ['theme-b'], 'theme-a')).toBe('theme-c')
+  })
+})
+
+describe('getCarriedTrack', () => {
+  const recent = [['season-a', 'season-b'], ['older']]
+
+  it('carries on with the previous story’s music', () => {
+    expect(getCarriedTrack(recent, [], [], null)).toBe('season-a')
+    expect(getCarriedTrack(recent, [], [], 'season-a')).toBe('season-b')
+  })
+
+  it('only goes further back once that list has nothing left', () => {
+    expect(getCarriedTrack(recent, [], ['season-a', 'season-b'], null)).toBe(
+      'older',
+    )
   })
 })
 
