@@ -377,6 +377,24 @@ describe('createStoryMusicController', () => {
     }
   }
 
+  it('keeps a track a network error stopped from loading ahead', () => {
+    const { controller, created, onFailed } = setup()
+
+    controller.sync('theme-a', true)
+    controller.preload('theme-b')
+    Object.assign(created[1], { error: { code: 2 } })
+    created[1].emit('error')
+
+    expect(onFailed).not.toHaveBeenCalled()
+
+    controller.preload('theme-b')
+    Object.assign(created[1], { error: { code: 4 } })
+    created[1].emit('error')
+
+    expect(onFailed).toHaveBeenCalledWith('theme-b')
+    controller.dispose()
+  })
+
   it('loads the next track in the idle slot, then plays it from there', () => {
     const { controller, created } = setup()
 

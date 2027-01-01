@@ -360,6 +360,17 @@ async function getRewind(
   )
     ? Promise.resolve(null)
     : getStatsSource(settings).getHistoryPlays({ since, until, libraries })
+  // Asked from Seerr while the stats are read
+  const requestsRequest =
+    settings.connection.seerrUrl && settings.connection.seerrApiKey
+      ? userPlaysRequest.then((plays) =>
+          getRequestsTotals(user.id, period, plays),
+        )
+      : null
+
+  // Reported where it's awaited, not as unhandled if something fails first
+  requestsRequest?.catch(() => {})
+
   const [
     locale,
     totals,
@@ -413,29 +424,30 @@ async function getRewind(
   // all-time watch time and plays, up to an edition's end, wait for the whole
   // history to be read.
   const hasFirstPlayTotals = (await getHistoryStatus()).isComplete
-  const firstPlayItem = firstPlay?.play
-    ? await getStatsSource(settings).getPlayItem(
-        firstPlay.play,
-        hasFirstPlayTotals ? user.id : undefined,
-        until,
-        libraries,
-      )
-    : null
   // The viewer's plays in the period, and all of them up to its end once the
   // whole history has been read, for what was new to them and what they never
   // finished
-  const [plays, allPlays, playbackAveragePlays] = await Promise.all([
-    userPlaysRequest,
-    hasFirstPlayTotals
-      ? getStatsSource(settings).getHistoryPlays({
-          since: new Date(0).toISOString(),
-          until,
-          userId: user.id,
-          libraries,
-        })
-      : null,
-    playbackAveragePlaysRequest,
-  ])
+  const [firstPlayItem, plays, allPlays, playbackAveragePlays] =
+    await Promise.all([
+      firstPlay?.play
+        ? getStatsSource(settings).getPlayItem(
+            firstPlay.play,
+            hasFirstPlayTotals ? user.id : undefined,
+            until,
+            libraries,
+          )
+        : null,
+      userPlaysRequest,
+      hasFirstPlayTotals
+        ? getStatsSource(settings).getHistoryPlays({
+            since: new Date(0).toISOString(),
+            until,
+            userId: user.id,
+            libraries,
+          })
+        : null,
+      playbackAveragePlaysRequest,
+    ])
   const filteredPlaybackAveragePlays = playbackAveragePlays?.filter(
     (play) =>
       !!play.userId &&
@@ -780,13 +792,8 @@ async function getRewind(
     personalityYear,
   )
 
-  const isSeerrActive =
-    settings.connection.seerrUrl && settings.connection.seerrApiKey
-
-  if (isSeerrActive) {
-    const requestTotals = await getRequestsTotals(user.id, period, plays)
-
-    userRewind.requests = requestTotals
+  if (requestsRequest) {
+    userRewind.requests = await requestsRequest
   }
 
   const { isThemeMusicActive } = settings.rewind

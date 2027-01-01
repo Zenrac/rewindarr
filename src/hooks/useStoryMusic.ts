@@ -60,6 +60,8 @@ const SLOT_COUNT = 2
 export const HANDOFF_TIMEOUT_MS = 1500
 
 const MAX_SEEK_ATTEMPTS = 8
+// MediaError.MEDIA_ERR_NETWORK
+const NETWORK_ERROR = 2
 // A 46-byte silent WAV lets Safari unlock the idle slot inside the user tap
 // without fetching another track up front
 const SILENT_AUDIO =
@@ -201,6 +203,16 @@ export function createStoryMusicController({
           const failedUrl = player.url
 
           if (!failedUrl) {
+            return
+          }
+
+          // A network hiccup while loading ahead says nothing about the
+          // track, so it's tried again when its story shows
+          if (failedUrl !== desiredUrl && audio.error?.code === NETWORK_ERROR) {
+            player.url = null
+            player.loadListeners?.abort()
+            player.loadListeners = null
+
             return
           }
 

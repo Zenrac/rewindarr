@@ -61,7 +61,7 @@ const TIMEOUT_MS = 10 * 1000
 const PACE_MS = 2 * 1000
 const MAX_RETRY_MS = 60 * 1000
 // How long a Rewind waits. The reading goes on after it.
-const WAIT_MS = 10 * 1000
+const WAIT_MS = 2 * 1000
 const QUERY = `query ($ids: [Int]) {
   Page(perPage: ${PAGE_SIZE}) {
     media(id_in: $ids, type: ANIME) {

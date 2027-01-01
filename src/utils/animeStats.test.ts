@@ -207,7 +207,12 @@ describe('summarizeAnime', () => {
           duration: 300,
           episodes: 0,
           titles: [
-            { name: 'Frieren', image: null, duration: 300, episodes: 0 },
+            {
+              name: 'Frieren',
+              image: 'frieren.jpg',
+              duration: 300,
+              episodes: 0,
+            },
           ],
         },
       ],
@@ -273,6 +278,8 @@ describe('summarizeAnime', () => {
         0,
       ),
     ).toEqual({
+      count: 1,
+      episodes: 0,
       studios: [],
       sources: [],
       seasons: [],
